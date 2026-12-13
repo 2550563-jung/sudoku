@@ -16,7 +16,7 @@
     ["expert", "전문가", 9 * 60], ["master", "마스터", 12 * 60],
     ["extreme", "극한", 16 * 60]
   ];
-  // 다음 난이도 해금: 제한 시간 안에, 실수 0회, 힌트 0회로 1번 완료
+  // 다음 난이도 해금: 제한 시간 안에, 힌트 0회로 1번 완료(실수는 허용)
   const FIRST_PLAYABLE = 1;
   // 완벽 조건(v45): 아래 3가지 중 하나만 달성하면 그 난이도 '완벽'.
   //  speed  : 실수·힌트 없이 이 시간 안에 완료
@@ -84,7 +84,7 @@
     return { speedGoal: p.speed, best: difficultyStats[key]?.perfectBest || 0, wins: Number(difficultyStats[key]?.wins) || 0, many: p.many, streak: Number(progression.noMemoStreak?.[key]) || 0, streakGoal: p.streak, done: progression.perfect?.[key] || null };
   }
   function saveProgression() { normalizeProgression(); write(PROGRESSION_KEY, progression); }
-  function unlockRule(index) { return `${DIFFICULTIES[index][1]}을 실수·힌트 없이 ${formatTime(DIFFICULTIES[index][2])} 안에 완료해야 합니다.`; }
+  function unlockRule(index) { return `${DIFFICULTIES[index][1]}을 힌트 없이 ${formatTime(DIFFICULTIES[index][2])} 안에 완료해야 합니다.`; }
   function unlockedThemeCount() { return 12 + Math.floor(Math.max(0, progression.unlockedIndex) * 9 / 6); }
   function isThemeUnlocked(index) { return index < Math.min(21, unlockedThemeCount()); }
   function isPerfectThemeUnlocked(index) { return index >= 22 && index - 22 < Math.min(PERFECT_THEMES.length, perfectCount()); }
@@ -133,7 +133,7 @@
       button.setAttribute("aria-label", button.title);
       if (index < 21) button.style.background = theme[1];
       if (index >= 22) button.style.background = theme[4];
-      button.addEventListener("click", () => unlocked ? applyTheme(index) : showNotice("잠긴 색상", index >= 22 ? `난이도 '완벽'을 ${index - 21}개 달성하면 열리는 특별 색상입니다.` : "앞 난이도를 실수·힌트 없이 제한 시간 안에 완료하면 새 색상이 열립니다."));
+      button.addEventListener("click", () => unlocked ? applyTheme(index) : showNotice("잠긴 색상", index >= 22 ? `난이도 '완벽'을 ${index - 21}개 달성하면 열리는 특별 색상입니다.` : "앞 난이도를 힌트 없이 제한 시간 안에 완료하면 새 색상이 열립니다(실수는 괜찮아요)."));
       panel.appendChild(button);
     });
     if ((selectedTheme === 21 && !progression.master) || (selectedTheme < 21 && !isThemeUnlocked(selectedTheme)) || (selectedTheme >= 22 && !isPerfectThemeUnlocked(selectedTheme))) selectedTheme = 0;
@@ -209,9 +209,9 @@
     if (mistakes === 0 && hints === 0) saved.perfectBest = saved.perfectBest ? Math.min(saved.perfectBest, seconds) : seconds;
     difficultyStats[key] = saved; write(DIFFICULTY_STATS_KEY, difficultyStats);
     const messages = [];
-    // 해금: 실수·힌트 없이 제한 시간 안에 1번
+    // 해금: 힌트 없이 제한 시간 안에 1번(실수 허용)
     if (index === progression.unlockedIndex && index >= FIRST_PLAYABLE) {
-      if (seconds <= DIFFICULTIES[index][2] && mistakes === 0 && hints === 0) {
+      if (seconds <= DIFFICULTIES[index][2] && hints === 0) {
         if (index < DIFFICULTIES.length - 1) {
           progression.unlockedIndex += 1;
           messages.push(`${DIFFICULTIES[index + 1][1]} 난이도와 새 색상이 해금되었습니다!`);
@@ -220,7 +220,7 @@
           messages.push("스도쿠 테스트가 해금되었습니다!");
         }
       } else {
-        const why = [seconds > DIFFICULTIES[index][2] ? `제한 시간 ${formatTime(DIFFICULTIES[index][2])} 초과` : "", mistakes ? `실수 ${mistakes}회` : "", hints ? `힌트 ${hints}회` : ""].filter(Boolean).join(", ");
+        const why = [seconds > DIFFICULTIES[index][2] ? `제한 시간 ${formatTime(DIFFICULTIES[index][2])} 초과` : "", hints ? `힌트 ${hints}회` : ""].filter(Boolean).join(", ");
         messages.push(`해금 조건 미달(${why}).`);
       }
     }
@@ -267,7 +267,7 @@
         : `<div class="perfect-line"><span title="실수·힌트 없이">⚡ ${formatTime(pp.speedGoal)} 이내${pp.best ? ` (최고 ${formatTime(pp.best)})` : ""}</span><span>🏆 ${Math.min(pp.wins, pp.many)}/${pp.many}</span><span title="메모·힌트 없이 연속">✋ ${pp.streak}/${pp.streakGoal}</span></div>`;
       return `<div class="mastery-progress-row${pp?.done ? " is-perfect" : ""}"><span>${item[1]}${pp?.done ? " ★" : ""} · 평균 ${average}</span><strong>${status}</strong>${perfectLine}</div>`;
     }).join("");
-    card.innerHTML = `<h3>난이도 도전 · 평균 시간</h3><p>실수·힌트 없이 제한 시간 안에 완료하면 다음 난이도와 색상이 열립니다.</p><p class="perfect-help">★ 완벽: ⚡ 실수·힌트 없이 아주 빠르게 · 🏆 많이 완료 · ✋ 메모·힌트 없이 연속 완료 중 하나만 달성하면 됩니다. 완벽마다 특별 색상이 하나씩 열립니다.</p><div class="mastery-progress">${rows}</div><button id="openSudokuTest" class="primary wide" type="button" ${progression.extremeTestUnlocked && !progression.master ? "" : "disabled"}>${progression.master ? "스도쿠의 달인 인증 완료" : progression.extremeTestUnlocked ? "스도쿠 테스트 시작" : "극한을 실수·힌트 없이 제한 시간 안에 완료하면 테스트 해금"}</button>${progression.master ? '<button id="openCertificate" class="secondary wide" type="button">스도쿠 자격증 열기</button>' : ""}`;
+    card.innerHTML = `<h3>난이도 도전 · 평균 시간</h3><p>힌트 없이 제한 시간 안에 완료하면 다음 난이도와 색상이 열립니다. 실수는 해도 괜찮아요.</p><p class="perfect-help">★ 완벽: ⚡ 실수·힌트 없이 아주 빠르게 · 🏆 많이 완료 · ✋ 메모·힌트 없이 연속 완료 중 하나만 달성하면 됩니다. 완벽마다 특별 색상이 하나씩 열립니다.</p><div class="mastery-progress">${rows}</div><button id="openSudokuTest" class="primary wide" type="button" ${progression.extremeTestUnlocked && !progression.master ? "" : "disabled"}>${progression.master ? "스도쿠의 달인 인증 완료" : progression.extremeTestUnlocked ? "스도쿠 테스트 시작" : "극한을 힌트 없이 제한 시간 안에 완료하면 테스트 해금"}</button>${progression.master ? '<button id="openCertificate" class="secondary wide" type="button">스도쿠 자격증 열기</button>' : ""}`;
     $("#openSudokuTest")?.addEventListener("click", openSudokuTest);
     $("#openCertificate")?.addEventListener("click", openCertificate);
   }

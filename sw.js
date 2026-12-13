@@ -1,8 +1,8 @@
-const CACHE = "sudoku-v50";
+const CACHE = "sudoku-v51";
 const ASSETS = [
-  "./", "./index.html", "./style.css?v=50", "./sudoku-mastery-v24.css?v=50", "./sudoku-core.js?v=50", "./sudoku-entry-v26.js?v=50", "./app.js?v=50",
-  "./sudoku-puzzle-bank.js?v=50", "./sudoku-difficulty.js?v=50", "./sudoku-mastery-v24.js?v=50", "./room-qr.js?v=50", "./sudoku-tutorial.js?v=50", "./sudoku-settings.js?v=50", "./manifest.json",
-  "./vendor/qrcode-generator-1.4.4.min.js?v=50", "./vendor/jsqr-1.4.0.js?v=50",
+  "./", "./index.html", "./style.css?v=51", "./sudoku-mastery-v24.css?v=51", "./sudoku-core.js?v=51", "./sudoku-entry-v26.js?v=51", "./app.js?v=51",
+  "./sudoku-puzzle-bank.js?v=51", "./sudoku-difficulty.js?v=51", "./sudoku-mastery-v24.js?v=51", "./room-qr.js?v=51", "./sudoku-tutorial.js?v=51", "./sudoku-settings.js?v=51", "./manifest.json",
+  "./vendor/qrcode-generator-1.4.4.min.js?v=51", "./vendor/jsqr-1.4.0.js?v=51",
   "./favicon.ico", "./favicon-16.png", "./favicon-32.png", "./apple-touch-icon.png",
   "./icon-48.png", "./icon-48.png?v=12", "./icon-72.png", "./icon-96.png", "./icon-192.png", "./icon-512.png",
   "./icon-maskable-192.png", "./icon-maskable-512.png"
