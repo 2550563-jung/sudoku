@@ -76,6 +76,11 @@
 
 ## Supabase
 
+- 백엔드는 공유 프로젝트(`nkeeayhodmauifevmaga`)를 씁니다. 스도쿠 객체는 모두 `sudoku_` 접두어를 붙여 다른 앱과 분리합니다.
+- 전체 스키마는 `supabase/migrations/20261213000000_sudoku_schema_on_shared_project.sql` 하나로 만들 수 있습니다. 그보다 앞선 마이그레이션은 이전 프로젝트의 기록입니다.
+- 요청 제한은 전역 훅이 아니라 각 스도쿠 RPC 안(`private.sudoku_rate_limit`)에서 걸어, 같은 프로젝트의 다른 앱에 영향을 주지 않습니다.
+- 관리자 모드는 `public.sudoku_admins`에 등록된 로그인 계정만 열 수 있습니다. 등록: `insert into public.sudoku_admins (user_id, note) select id, '메모' from auth.users where email = '<아이디>@id.sudoku.local';`
+
 공개 테이블은 모두 RLS가 활성화되어 있고 직접 접근 권한이 없습니다. 브라우저에는 공개 가능한 publishable key만 포함하며 서비스 역할 키는 사용하지 않습니다.
 
 ## 실행
