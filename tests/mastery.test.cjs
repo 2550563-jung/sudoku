@@ -12,8 +12,9 @@ const expected = [
 for (const [key, label, limit] of expected) {
   assert.match(source, new RegExp(`\\["${key}", "${label}", ${limit}\\]`));
 }
-assert.match(source, /const UNLOCK_CLEARS = 3;/);
 assert.match(source, /mistakes === 0 && hints === 0/);
+assert.doesNotMatch(source, /UNLOCK_CLEARS/);
+for (const [key, many] of [["easy", 50], ["medium", 70], ["hard", 90], ["expert", 110], ["master", 130], ["extreme", 150]]) assert.match(source, new RegExp(`${key}: \\{ speed: \\d+, many: ${many}, streak: \\d+ \\}`));
 assert.match(source, /id="accountUsername"/);
 assert.match(source, /sudoku_is_admin_v1/);
 assert.doesNotMatch(source, /admin-auth|sudokuAdminCode/);

@@ -15,9 +15,30 @@
     ["expert", "전문가", 9 * 60], ["master", "마스터", 12 * 60],
     ["extreme", "극한", 16 * 60]
   ];
-  // 다음 난이도 해금: 제한 시간 안에, 실수 0회, 힌트 0회로 UNLOCK_CLEARS 번 완료
-  const UNLOCK_CLEARS = 3;
+  // 다음 난이도 해금: 제한 시간 안에, 실수 0회, 힌트 0회로 1번 완료
   const FIRST_PLAYABLE = 1;
+  // 완벽 조건(v45): 아래 3가지 중 하나만 달성하면 그 난이도 '완벽'.
+  //  speed  : 실수·힌트 없이 이 시간 안에 완료
+  //  many   : 누적 완료 횟수(실수·시간 무관, 예전 기록 포함)
+  //  streak : 메모·힌트 없이 연속 완료(실패하거나 메모·힌트를 쓰면 0부터)
+  const PERFECT = {
+    easy: { speed: 60, many: 50, streak: 50 },
+    medium: { speed: 100, many: 70, streak: 35 },
+    hard: { speed: 120, many: 90, streak: 25 },
+    expert: { speed: 180, many: 110, streak: 15 },
+    master: { speed: 240, many: 130, streak: 10 },
+    extreme: { speed: 320, many: 150, streak: 7 }
+  };
+  const PERFECT_LABEL = { speed: "번개 클리어", many: "꾸준한 클리어", streak: "맨손 연속 클리어" };
+  // 완벽을 하나 달성할 때마다 하나씩 열리는 특별 색상(인덱스 22부터)
+  const PERFECT_THEMES = [
+    ["완벽 · 오로라", "#14b8a6", "#ccfbf1", "#0f766e", "linear-gradient(135deg,#22d3ee,#a78bfa,#34d399)"],
+    ["완벽 · 선셋", "#f97316", "#ffedd5", "#c2410c", "linear-gradient(135deg,#fb7185,#f97316,#facc15)"],
+    ["완벽 · 딥오션", "#1d4ed8", "#dbeafe", "#1e3a8a", "linear-gradient(135deg,#0ea5e9,#1d4ed8,#312e81)"],
+    ["완벽 · 벚꽃", "#ec4899", "#fce7f3", "#be185d", "linear-gradient(135deg,#fbcfe8,#f472b6,#c084fc)"],
+    ["완벽 · 갤럭시", "#7c3aed", "#ede9fe", "#4c1d95", "linear-gradient(135deg,#1e1b4b,#7c3aed,#ec4899)"],
+    ["완벽 · 다이아몬드", "#0891b2", "#e0f2fe", "#155e75", "linear-gradient(135deg,#e0f2fe,#67e8f9,#a5b4fc,#f0abfc)"]
+  ];
   const THEMES = [
     ["코발트", "#1769ff", "#dbeafe", "#0b4ed1"], ["하늘", "#00a8f3", "#dff6ff", "#0079b7"],
     ["청록", "#00a58f", "#d3fff7", "#007363"], ["민트", "#00bd73", "#d9ffed", "#00894f"],
@@ -52,21 +73,30 @@
 
   function normalizeProgression() {
     progression.unlockedIndex = Math.max(FIRST_PLAYABLE, Number(progression.unlockedIndex) || 0);
-    if (!progression.unlockProgress || typeof progression.unlockProgress !== "object") progression.unlockProgress = {};
+    if (!progression.perfect || typeof progression.perfect !== "object") progression.perfect = {};
+    if (!progression.noMemoStreak || typeof progression.noMemoStreak !== "object") progression.noMemoStreak = {};
+  }
+  function perfectCount() { return Object.keys(progression.perfect || {}).filter((k) => PERFECT[k]).length; }
+  function perfectProgress(key) {
+    const p = PERFECT[key]; if (!p) return null;
+    return { speedGoal: p.speed, best: difficultyStats[key]?.perfectBest || 0, wins: Number(difficultyStats[key]?.wins) || 0, many: p.many, streak: Number(progression.noMemoStreak?.[key]) || 0, streakGoal: p.streak, done: progression.perfect?.[key] || null };
   }
   function saveProgression() { normalizeProgression(); write(PROGRESSION_KEY, progression); }
-  function clearsFor(index) { return Math.min(UNLOCK_CLEARS, Number(progression.unlockProgress?.[DIFFICULTIES[index]?.[0]]) || 0); }
-  function unlockRule(index) { return `${DIFFICULTIES[index][1]}을 실수·힌트 없이 ${formatTime(DIFFICULTIES[index][2])} 안에 ${UNLOCK_CLEARS}번 완료해야 합니다. (현재 ${clearsFor(index)}/${UNLOCK_CLEARS})`; }
+  function unlockRule(index) { return `${DIFFICULTIES[index][1]}을 실수·힌트 없이 ${formatTime(DIFFICULTIES[index][2])} 안에 완료해야 합니다.`; }
   function unlockedThemeCount() { return 12 + Math.floor(Math.max(0, progression.unlockedIndex) * 9 / 6); }
   function isThemeUnlocked(index) { return index < Math.min(21, unlockedThemeCount()); }
+  function isPerfectThemeUnlocked(index) { return index >= 22 && index - 22 < Math.min(PERFECT_THEMES.length, perfectCount()); }
   function applyTheme(index) {
     const isGold = index === 21 && progression.master;
-    if ((!isGold && !isThemeUnlocked(index)) || (!THEMES[index] && !isGold)) return;
-    const theme = isGold ? ["고결한 금빛", "#d8a413", "#fff4bf", "#8a5c00"] : THEMES[index];
+    const isPerfect = isPerfectThemeUnlocked(index);
+    if ((!isGold && !isPerfect && !isThemeUnlocked(index)) || (!THEMES[index] && !isGold && !isPerfect)) return;
+    const theme = isGold ? ["고결한 금빛", "#d8a413", "#fff4bf", "#8a5c00"] : isPerfect ? PERFECT_THEMES[index - 22] : THEMES[index];
     document.documentElement.style.setProperty("--accent", theme[1]);
     document.documentElement.style.setProperty("--soft", theme[2]);
     document.documentElement.style.setProperty("--strong", theme[3]);
     document.body.classList.toggle("master-gold-active", isGold);
+    document.body.classList.toggle("perfect-theme-active", isPerfect);
+    if (isPerfect) document.documentElement.style.setProperty("--perfect-gradient", theme[4]); else document.documentElement.style.removeProperty("--perfect-gradient");
     $("#themeMeta").content = theme[1];
     $("#themeSwatch").style.background = theme[1];
     selectedTheme = index;
@@ -89,20 +119,22 @@
     const panel = $("#themePanel");
     if (!panel) return;
     panel.innerHTML = "";
-    const all = progression.master ? [...THEMES, ["고결한 금빛"]] : THEMES;
+    const all = [...THEMES, ["고결한 금빛"], ...PERFECT_THEMES];
     all.forEach((theme, index) => {
+      if (index === 21 && !progression.master) return;
       const button = document.createElement("button");
-      const unlocked = index === 21 ? progression.master : isThemeUnlocked(index);
+      const unlocked = index === 21 ? progression.master : index >= 22 ? isPerfectThemeUnlocked(index) : isThemeUnlocked(index);
       button.type = "button";
-      button.className = `theme-chip${unlocked ? "" : " locked"}${index === 21 ? " master-gold" : ""}`;
+      button.className = `theme-chip${unlocked ? "" : " locked"}${index === 21 ? " master-gold" : ""}${index >= 22 ? " perfect-chip" : ""}`;
       button.dataset.masteryTheme = String(index);
-      button.title = unlocked ? theme[0] : `${theme[0]} · 난이도를 해금하면 사용할 수 있습니다`;
+      button.title = unlocked ? theme[0] : index >= 22 ? `${theme[0]} · 완벽을 ${index - 21}개 달성하면 열립니다` : `${theme[0]} · 난이도를 해금하면 사용할 수 있습니다`;
       button.setAttribute("aria-label", button.title);
       if (index < 21) button.style.background = theme[1];
-      button.addEventListener("click", () => unlocked ? applyTheme(index) : showNotice("잠긴 색상", "앞 난이도를 실수·힌트 없이 제한 시간 안에 3번 완료하면 새 색상이 열립니다."));
+      if (index >= 22) button.style.background = theme[4];
+      button.addEventListener("click", () => unlocked ? applyTheme(index) : showNotice("잠긴 색상", index >= 22 ? `난이도 '완벽'을 ${index - 21}개 달성하면 열리는 특별 색상입니다.` : "앞 난이도를 실수·힌트 없이 제한 시간 안에 완료하면 새 색상이 열립니다."));
       panel.appendChild(button);
     });
-    if ((selectedTheme === 21 && !progression.master) || (selectedTheme < 21 && !isThemeUnlocked(selectedTheme))) selectedTheme = 0;
+    if ((selectedTheme === 21 && !progression.master) || (selectedTheme < 21 && !isThemeUnlocked(selectedTheme)) || (selectedTheme >= 22 && !isPerfectThemeUnlocked(selectedTheme))) selectedTheme = 0;
     applyTheme(selectedTheme);
   }
 
@@ -128,6 +160,7 @@
       button.setAttribute("aria-disabled", String(locked));
       button.title = locked ? unlockRule(index - 1) : "";
       if (index === 0) { button.hidden = true; button.classList.add("hidden"); }
+      button.classList.toggle("is-perfect", Boolean(progression.perfect?.[button.dataset.difficulty]));
     });
     renderMasteryCard();
   }
@@ -148,42 +181,66 @@
 
   function processResult() {
     const result = $("#resultScreen");
-    if (!result || result.hidden || $("#resultEyebrow")?.textContent.trim() !== "CLEAR") return;
+    const eyebrow = $("#resultEyebrow")?.textContent.trim();
+    if (!result || result.hidden || (eyebrow !== "CLEAR" && eyebrow !== "GAME OVER")) return;
     const difficultyText = $("#difficultyLabel")?.textContent || "";
     const index = DIFFICULTIES.findIndex((item) => difficultyText.startsWith(item[1]));
     const seconds = parseResultSeconds();
-    if (index < 0 || !seconds) return;
+    if (index < 0) return;
     const profile = read(PROFILE_KEY, {});
-    const signature = `${index}:${seconds}:${Number(profile.played) || 0}`;
+    const signature = `${eyebrow}:${index}:${seconds}:${Number(profile.played) || 0}`;
     if (progression.lastResult === signature) return;
     progression.lastResult = signature;
     const key = DIFFICULTIES[index][0];
+    if (eyebrow === "GAME OVER") {
+      // 실패하면 '맨손 연속 클리어'가 끊긴다.
+      if (PERFECT[key] && !progression.perfect[key]) progression.noMemoStreak[key] = 0;
+      saveProgression(); renderLocks(); queueAccountSync();
+      return;
+    }
+    if (!seconds) return;
     const saved = difficultyStats[key] || { wins: 0, totalSeconds: 0, bestSeconds: 0 };
     saved.wins += 1; saved.totalSeconds += seconds;
     saved.bestSeconds = saved.bestSeconds ? Math.min(saved.bestSeconds, seconds) : seconds;
-    difficultyStats[key] = saved; write(DIFFICULTY_STATS_KEY, difficultyStats);
-    let message = "기록이 저장되었습니다.";
     const mistakes = parseResultCount("실수"), hints = parseResultCount("힌트 사용");
+    const usedMemo = !/메모\s*안 씀/.test($("#resultGrid")?.textContent || "");
+    if (mistakes === 0 && hints === 0) saved.perfectBest = saved.perfectBest ? Math.min(saved.perfectBest, seconds) : seconds;
+    difficultyStats[key] = saved; write(DIFFICULTY_STATS_KEY, difficultyStats);
+    const messages = [];
+    // 해금: 실수·힌트 없이 제한 시간 안에 1번
     if (index === progression.unlockedIndex && index >= FIRST_PLAYABLE) {
       if (seconds <= DIFFICULTIES[index][2] && mistakes === 0 && hints === 0) {
-        progression.unlockProgress[key] = clearsFor(index) + 1;
-        message = `해금 조건 달성 ${clearsFor(index)}/${UNLOCK_CLEARS}.`;
+        if (index < DIFFICULTIES.length - 1) {
+          progression.unlockedIndex += 1;
+          messages.push(`${DIFFICULTIES[index + 1][1]} 난이도와 새 색상이 해금되었습니다!`);
+        } else if (!progression.extremeTestUnlocked) {
+          progression.extremeTestUnlocked = true;
+          messages.push("스도쿠 테스트가 해금되었습니다!");
+        }
       } else {
         const why = [seconds > DIFFICULTIES[index][2] ? `제한 시간 ${formatTime(DIFFICULTIES[index][2])} 초과` : "", mistakes ? `실수 ${mistakes}회` : "", hints ? `힌트 ${hints}회` : ""].filter(Boolean).join(", ");
-        message = `해금 조건 미달(${why}). 현재 ${clearsFor(index)}/${UNLOCK_CLEARS}.`;
+        messages.push(`해금 조건 미달(${why}).`);
       }
     }
-    if (index === progression.unlockedIndex && index >= FIRST_PLAYABLE && clearsFor(index) >= UNLOCK_CLEARS) {
-      if (index < DIFFICULTIES.length - 1) {
-        progression.unlockedIndex += 1;
-        message = `${DIFFICULTIES[index + 1][1]} 난이도와 새 색상이 해금되었습니다!`;
-      } else {
-        progression.extremeTestUnlocked = true;
-        message = "스도쿠 테스트가 해금되었습니다!";
+    // 완벽: 3가지 중 하나
+    const goal = PERFECT[key];
+    if (goal && !progression.perfect[key]) {
+      progression.noMemoStreak[key] = !usedMemo && hints === 0 ? (Number(progression.noMemoStreak[key]) || 0) + 1 : 0;
+      let how = "";
+      if (mistakes === 0 && hints === 0 && seconds <= goal.speed) how = "speed";
+      else if (saved.wins >= goal.many) how = "many";
+      else if (progression.noMemoStreak[key] >= goal.streak) how = "streak";
+      if (how) {
+        progression.perfect[key] = { how, at: new Date().toISOString().slice(0, 10) };
+        const themeName = PERFECT_THEMES[perfectCount() - 1]?.[0];
+        messages.push(`★ ${DIFFICULTIES[index][1]} 완벽 달성! (${PERFECT_LABEL[how]})${themeName ? ` 특별 색상 '${themeName}'이 열렸습니다.` : ""}`);
+      } else if (!usedMemo && hints === 0) {
+        messages.push(`맨손 연속 ${progression.noMemoStreak[key]}/${goal.streak}.`);
       }
     }
+    if (!messages.length) messages.push("기록이 저장되었습니다.");
     saveProgression(); renderLocks(); renderThemes(); queueAccountSync();
-    $("#resultSubtitle").textContent += ` ${message}`;
+    $("#resultSubtitle").textContent += ` ${messages.join(" ")}`;
   }
 
   function ensureMasteryCard() {
@@ -201,10 +258,14 @@
       if (index < FIRST_PLAYABLE) return "";
       const stat = difficultyStats[item[0]];
       const average = stat?.wins ? formatTime(Math.round(stat.totalSeconds / stat.wins)) : "기록 없음";
-      const status = index <= progression.unlockedIndex ? (index === progression.unlockedIndex && (index < 6 || !progression.extremeTestUnlocked) ? `도전 ${clearsFor(index)}/${UNLOCK_CLEARS} · ${formatTime(item[2])}` : "해금") : "잠김";
-      return `<div class="mastery-progress-row"><span>${item[1]} · 평균 ${average}</span><strong>${status}</strong></div>`;
+      const status = index <= progression.unlockedIndex ? (index === progression.unlockedIndex && (index < 6 || !progression.extremeTestUnlocked) ? `도전 · ${formatTime(item[2])}` : "해금") : "잠김";
+      const pp = perfectProgress(item[0]);
+      const perfectLine = !pp ? "" : pp.done
+        ? `<div class="perfect-line done">★ 완벽 · ${PERFECT_LABEL[pp.done.how]}</div>`
+        : `<div class="perfect-line"><span title="실수·힌트 없이">⚡ ${formatTime(pp.speedGoal)} 이내${pp.best ? ` (최고 ${formatTime(pp.best)})` : ""}</span><span>🏆 ${Math.min(pp.wins, pp.many)}/${pp.many}</span><span title="메모·힌트 없이 연속">✋ ${pp.streak}/${pp.streakGoal}</span></div>`;
+      return `<div class="mastery-progress-row${pp?.done ? " is-perfect" : ""}"><span>${item[1]}${pp?.done ? " ★" : ""} · 평균 ${average}</span><strong>${status}</strong>${perfectLine}</div>`;
     }).join("");
-    card.innerHTML = `<h3>난이도 도전 · 평균 시간</h3><p>각 난이도를 실수·힌트 없이 제한 시간 안에 ${UNLOCK_CLEARS}번 완료하면 다음 난이도와 색상이 열립니다.</p><div class="mastery-progress">${rows}</div><button id="openSudokuTest" class="primary wide" type="button" ${progression.extremeTestUnlocked && !progression.master ? "" : "disabled"}>${progression.master ? "스도쿠의 달인 인증 완료" : progression.extremeTestUnlocked ? "스도쿠 테스트 시작" : "극한을 실수·힌트 없이 제한 시간 안에 3번 완료하면 테스트 해금"}</button>${progression.master ? '<button id="openCertificate" class="secondary wide" type="button">스도쿠 자격증 열기</button>' : ""}`;
+    card.innerHTML = `<h3>난이도 도전 · 평균 시간</h3><p>실수·힌트 없이 제한 시간 안에 완료하면 다음 난이도와 색상이 열립니다.</p><p class="perfect-help">★ 완벽: ⚡ 실수·힌트 없이 아주 빠르게 · 🏆 많이 완료 · ✋ 메모·힌트 없이 연속 완료 중 하나만 달성하면 됩니다. 완벽마다 특별 색상이 하나씩 열립니다.</p><div class="mastery-progress">${rows}</div><button id="openSudokuTest" class="primary wide" type="button" ${progression.extremeTestUnlocked && !progression.master ? "" : "disabled"}>${progression.master ? "스도쿠의 달인 인증 완료" : progression.extremeTestUnlocked ? "스도쿠 테스트 시작" : "극한을 실수·힌트 없이 제한 시간 안에 완료하면 테스트 해금"}</button>${progression.master ? '<button id="openCertificate" class="secondary wide" type="button">스도쿠 자격증 열기</button>' : ""}`;
     $("#openSudokuTest")?.addEventListener("click", openSudokuTest);
     $("#openCertificate")?.addEventListener("click", openCertificate);
   }
@@ -308,7 +369,7 @@
     const merged = {};
     for (const key of new Set([...Object.keys(local || {}), ...Object.keys(remote || {})])) {
       const a = local?.[key] || {}, b = remote?.[key] || {};
-      merged[key] = { wins: Math.max(a.wins || 0, b.wins || 0), totalSeconds: Math.max(a.totalSeconds || 0, b.totalSeconds || 0), bestSeconds: a.bestSeconds && b.bestSeconds ? Math.min(a.bestSeconds, b.bestSeconds) : (a.bestSeconds || b.bestSeconds || 0) };
+      merged[key] = { wins: Math.max(a.wins || 0, b.wins || 0), totalSeconds: Math.max(a.totalSeconds || 0, b.totalSeconds || 0), bestSeconds: a.bestSeconds && b.bestSeconds ? Math.min(a.bestSeconds, b.bestSeconds) : (a.bestSeconds || b.bestSeconds || 0), perfectBest: a.perfectBest && b.perfectBest ? Math.min(a.perfectBest, b.perfectBest) : (a.perfectBest || b.perfectBest || 0) };
     }
     return merged;
   }
@@ -322,10 +383,11 @@
       const remoteUsesCurrentLocks = remoteProgression.resetGeneration === LOCK_RESET_GENERATION
         && Number(remoteProgression.version) >= 25;
       if (remoteUsesCurrentLocks) {
-        const mergedClears = { ...(remoteProgression.unlockProgress || {}) };
-        for (const [k, v] of Object.entries(progression.unlockProgress || {})) mergedClears[k] = Math.max(Number(mergedClears[k]) || 0, Number(v) || 0);
+        const mergedStreak = { ...(remoteProgression.noMemoStreak || {}) };
+        for (const [k, v] of Object.entries(progression.noMemoStreak || {})) mergedStreak[k] = Math.max(Number(mergedStreak[k]) || 0, Number(v) || 0);
         Object.assign(progression, mergeNumbers(progression, remoteProgression), {
-          unlockProgress: mergedClears,
+          perfect: { ...(remoteProgression.perfect || {}), ...(progression.perfect || {}) },
+          noMemoStreak: mergedStreak,
           extremeTestUnlocked: Boolean(progression.extremeTestUnlocked || remoteProgression.extremeTestUnlocked),
           master: Boolean(progression.master || remoteProgression.master)
         });

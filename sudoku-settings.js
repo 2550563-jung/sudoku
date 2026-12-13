@@ -120,9 +120,10 @@
     const fmt = (sec) => (sec ? `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}` : "-");
     const tiles = [["레벨", `Lv. ${level}`], ["플레이", `${played}판`], ["승리", `${wins}판`], ["승률", played ? `${Math.round((wins / played) * 100)}%` : "-"], ["최고 점수", Math.max(Number(p.maxScore) || 0, Number(p.onlineBestScore) || 0).toLocaleString()], ["최고 연승", `${Number(p.bestStreak) || 0}`], ["무실수 승리", `${Number(p.perfectWins) || 0}`], ["현재 연승", `${Number(p.streak) || 0}`]];
     const names = [["easy", "쉬움"], ["medium", "보통"], ["hard", "어려움"], ["expert", "전문가"], ["master", "마스터"], ["extreme", "극한"]];
-    const rows = names.map(([k, n]) => { const s = d[k] || {}; return `<tr><td>${n}</td><td>${s.wins || 0}</td><td>${s.wins ? fmt(Math.round(s.totalSeconds / s.wins)) : "-"}</td><td>${fmt(s.bestSeconds || 0)}</td></tr>`; }).join("");
+    let prog = {}; try { prog = JSON.parse(localStorage.getItem("sudoku-progression-v2")) || {}; } catch { prog = {}; }
+    const rows = names.map(([k, n]) => { const s = d[k] || {}; return `<tr><td>${n}</td><td>${s.wins || 0}</td><td>${s.wins ? fmt(Math.round(s.totalSeconds / s.wins)) : "-"}</td><td>${fmt(s.bestSeconds || 0)}</td><td>${prog.perfect?.[k] ? "★" : "-"}</td></tr>`; }).join("");
     return `<div class="settings-stats">${tiles.map(([a, b]) => `<div><small>${a}</small><strong>${b}</strong></div>`).join("")}</div>
-      <table class="settings-table"><thead><tr><th>난이도</th><th>완료</th><th>평균</th><th>최고</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <table class="settings-table"><thead><tr><th>난이도</th><th>완료</th><th>평균</th><th>최고</th><th>완벽</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   // ---------- 설정 창 ----------

@@ -73,7 +73,7 @@
     { title: "그 밖의 도구", text: "✎ 메모를 다시 누르면 숫자 입력으로 돌아와요. ⌫ 지우기는 칸을 비우고, ↶ 되돌리기는 방금 한 동작을 취소해요. 💡 힌트는 칸 하나의 답을 알려 줘요(극한 난이도에는 힌트가 없어요).", next: true },
     { title: "같은 숫자 보기", text: "숫자가 있는 칸을 누르면 판에 있는 같은 숫자와 메모가 진하게 강조돼요. 어떤 숫자가 어디 있는지 한눈에 볼 수 있어요. 아무 숫자 칸이나 눌러 보세요.", next: true },
     { title: "마지막 · 직접 완성하기", text: "이제 남은 빈칸을 모두 채워 판을 완성해 보세요. 막히면 💡 힌트를 눌러도 돼요.", free: true, done: (st) => st.values.every((v, i) => v === SOLUTION[i]) },
-    { title: "튜토리얼 완료!", text: "잘했어요! 이제 '쉬움'부터 시작해 보세요. 각 난이도를 실수·힌트 없이 제한 시간 안에 3번 완료하면 다음 난이도가 열려요. 튜토리얼은 ⚙ 설정에서 언제든 다시 볼 수 있어요.", finish: true }
+    { title: "튜토리얼 완료!", text: "잘했어요! 이제 '쉬움'부터 시작해 보세요. 각 난이도를 실수·힌트 없이 제한 시간 안에 완료하면 다음 난이도가 열리고, 아주 빠르게·아주 많이·메모 없이 연속으로 깨면 ★완벽을 받아요. 튜토리얼은 ⚙ 설정에서 언제든 다시 볼 수 있어요.", finish: true }
   ];
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
