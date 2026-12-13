@@ -13,7 +13,8 @@ for (const [key, label, limit] of expected) {
   assert.match(source, new RegExp(`\\["${key}", "${label}", ${limit}\\]`));
 }
 assert.match(source, /id="accountUsername"/);
-assert.match(source, /id="sudokuAdminCode"/);
+assert.match(source, /sudoku_is_admin_v1/);
+assert.doesNotMatch(source, /admin-auth|sudokuAdminCode/);
 assert.doesNotMatch(source, /12201220/);
 assert.doesNotMatch(source, /가입 확인 메일/);
 console.log("Sudoku mastery v26 limits and username UI passed.");

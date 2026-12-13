@@ -44,8 +44,8 @@
   let accountUser = null;
   let syncTimer = 0;
   let adminMode = false;
-  const ADMIN_AUTH_URL = "https://wxaufxqcanqsksntllsw.supabase.co/functions/v1/admin-auth";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SMn528g1hfMZAEWHCmOVRA_NUbtUFzE";
+  const SUPABASE_URL = "https://nkeeayhodmauifevmaga.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_u7M3MApb_n-h-5gAUe4rTg_fN2kj4yW";
 
   function saveProgression() { write(PROGRESSION_KEY, progression); }
   function unlockedThemeCount() { return 12 + Math.floor(Math.max(0, progression.unlockedIndex) * 9 / 6); }
@@ -329,28 +329,27 @@
     ensureAccountCard();
     renderAccount();
     if (!window.supabase?.createClient) return accountStatus("계정 모듈을 불러오지 못했습니다.", true);
-    accountClient = window.supabase.createClient("https://wxaufxqcanqsksntllsw.supabase.co", "sb_publishable_SMn528g1hfMZAEWHCmOVRA_NUbtUFzE", { auth: { storageKey: "sudoku-account-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, realtime: false });
-    accountClient.auth.onAuthStateChange((_event, session) => { const changed = accountUser?.id !== session?.user?.id; accountUser = session?.user || null; renderAccount(); if (accountUser && changed) setTimeout(loadAccountData, 0); });
+    accountClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "sudoku-account-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, realtime: false });
+    accountClient.auth.onAuthStateChange((_event, session) => { const changed = accountUser?.id !== session?.user?.id; accountUser = session?.user || null; renderAccount(); if (changed) refreshAdminAccess(); if (accountUser && changed) setTimeout(loadAccountData, 0); });
     setInterval(queueAccountSync, 15000);
   }
 
-  function openAdminLogin() {
-    const overlay = makeOverlay("sudokuAdminLogin", '<div class="vault-heading"><span>◆</span><div><small>SECURE VAULT</small><h2>관리자 인증</h2></div><span>◆</span></div><p>서버에서 암호를 확인합니다. 입력값은 기기에 저장되지 않습니다.</p><input id="sudokuAdminCode" class="vault-display" type="password" inputmode="none" readonly maxlength="8" aria-label="관리자 암호"><div class="vault-keypad">'+[1,2,3,4,5,6,7,8,9].map((n)=>`<button type="button" data-vault-key="${n}">${n}</button>`).join("")+'<button type="button" data-vault-action="clear">C</button><button type="button" data-vault-key="0">0</button><button type="button" data-vault-action="back">⌫</button></div><button id="sudokuAdminVerify" class="primary wide" type="button" disabled>금고 열기</button><p id="sudokuAdminStatus" class="account-status" aria-live="polite"></p><button id="sudokuAdminClose" class="secondary wide" type="button">닫기</button>');
-    const input = $("#sudokuAdminCode"), verify = $("#sudokuAdminVerify"), status = $("#sudokuAdminStatus");
-    const refresh = () => { verify.disabled = input.value.length !== 8; };
-    overlay.querySelectorAll("[data-vault-key]").forEach((button) => button.onclick = () => { if (input.value.length < 8) input.value += button.dataset.vaultKey; refresh(); });
-    overlay.querySelector('[data-vault-action="clear"]').onclick = () => { input.value = ""; refresh(); };
-    overlay.querySelector('[data-vault-action="back"]').onclick = () => { input.value = input.value.slice(0, -1); refresh(); };
-    $("#sudokuAdminClose").onclick = () => overlay.remove();
-    verify.onclick = async () => {
-      verify.disabled = true; status.textContent = "보안 서버에서 확인 중…";
-      try {
-        const response = await fetch(ADMIN_AUTH_URL, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY }, body: JSON.stringify({ password: input.value }) });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.ok) { status.textContent = response.status === 429 ? "시도 횟수가 많습니다. 잠시 후 다시 시도하세요." : "암호가 올바르지 않습니다."; input.value = ""; refresh(); return; }
-        adminMode = true; overlay.remove(); openAdminPanel();
-      } catch { status.textContent = "서버에 연결하지 못했습니다."; refresh(); }
-    };
+  // 관리자 권한은 비밀번호가 아니라 서버의 허용 목록(sudoku_admins)에 등록된 계정인지로 판단한다.
+  async function isAdminAccount() {
+    if (!accountUser || !accountClient) return false;
+    const { data, error } = await accountClient.rpc("sudoku_is_admin_v1");
+    return !error && data === true;
+  }
+  async function refreshAdminAccess() {
+    const allowed = await isAdminAccount();
+    if (!allowed) { adminMode = false; document.getElementById("sudokuAdminPanel")?.remove(); }
+    $("#sudokuAdminButton")?.classList.toggle("hidden", !allowed);
+  }
+  async function openAdminLogin() {
+    if (!accountUser) return showNotice("관리자 모드", "관리자로 등록된 계정으로 로그인한 뒤 다시 시도해 주세요.");
+    if (!(await isAdminAccount())) return showNotice("관리자 모드", "이 계정에는 관리자 권한이 없습니다.");
+    adminMode = true;
+    openAdminPanel();
   }
 
   function openAdminPanel() {
@@ -365,7 +364,7 @@
 
   function ensureAdminButton() {
     if ($("#sudokuAdminButton")) return;
-    const button = document.createElement("button"); button.id = "sudokuAdminButton"; button.className = "secondary wide admin-vault-button"; button.type = "button"; button.textContent = "◆ 관리자 금고"; button.onclick = openAdminLogin;
+    const button = document.createElement("button"); button.id = "sudokuAdminButton"; button.className = "secondary wide admin-vault-button"; button.type = "button"; button.textContent = "◆ 관리자 모드"; button.classList.add("hidden"); button.onclick = openAdminLogin;
     $("#sudokuAccountCard")?.appendChild(button);
   }
 
