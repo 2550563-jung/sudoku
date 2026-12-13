@@ -22,11 +22,10 @@
     ],
     fancy: [
       ["confetti", true, "완성 축하 폭죽", "퍼즐을 완성하면 화면에 색종이가 터짐", {}],
-      ["sparkle", true, "줄·칸 완성 반짝임", "가로줄·세로줄·3×3 칸을 다 채우면 반짝", {}],
+      ["sparkle", true, "줄·칸 완성 반짝임", "가로줄·세로줄·3×3 칸을 다 채우면 테마색으로 반짝", {}],
       ["pop", true, "숫자 입력 애니메이션", "숫자를 넣을 때 톡 튀어나오는 효과", {}],
       ["animatedBg", false, "움직이는 배경", "테마색 그라데이션이 천천히 흐름", { on: "opt-anim-bg" }],
-      ["rainbowBoard", false, "무지개 판 테두리", "게임 판 둘레에 무지개빛이 돎", { on: "opt-rainbow" }],
-      ["neonNumbers", false, "네온 숫자", "판 숫자에 은은한 빛 번짐", { on: "opt-neon" }]
+      ["rainbowBoard", false, "무지개 판 테두리", "게임 판 둘레에 무지개빛이 돎", { on: "opt-rainbow" }]
     ]
   };
   const ALL = [...TOGGLES.help, ...TOGGLES.sound, ...TOGGLES.fancy];
