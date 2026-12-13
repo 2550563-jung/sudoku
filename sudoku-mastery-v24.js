@@ -9,12 +9,15 @@
   const THEME_KEY = "sudoku-theme-v6";
   const NICKNAME_KEY = "sudoku-player-nickname-v1";
   const DIFFICULTIES = [
-    // 풀이 기법 기준 난이도(v32)에 맞춘 해금 제한 시간
-    ["veryEasy", "매우 쉬움", 3 * 60], ["easy", "쉬움", 4 * 60],
-    ["medium", "보통", 6 * 60], ["hard", "어려움", 8 * 60],
-    ["expert", "전문가", 11 * 60], ["master", "마스터", 14 * 60],
-    ["extreme", "극한", 18 * 60]
+    // v44 해금 제한 시간. veryEasy 는 튜토리얼로 바뀌어 메인 화면에서 숨기고 처음부터 쉬움이 열려 있다.
+    ["veryEasy", "튜토리얼", 3 * 60], ["easy", "쉬움", 3 * 60],
+    ["medium", "보통", 5 * 60], ["hard", "어려움", 6 * 60],
+    ["expert", "전문가", 9 * 60], ["master", "마스터", 12 * 60],
+    ["extreme", "극한", 16 * 60]
   ];
+  // 다음 난이도 해금: 제한 시간 안에, 실수 0회, 힌트 0회로 UNLOCK_CLEARS 번 완료
+  const UNLOCK_CLEARS = 3;
+  const FIRST_PLAYABLE = 1;
   const THEMES = [
     ["코발트", "#1769ff", "#dbeafe", "#0b4ed1"], ["하늘", "#00a8f3", "#dff6ff", "#0079b7"],
     ["청록", "#00a58f", "#d3fff7", "#007363"], ["민트", "#00bd73", "#d9ffed", "#00894f"],
@@ -47,7 +50,13 @@
   const SUPABASE_URL = "https://nkeeayhodmauifevmaga.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_u7M3MApb_n-h-5gAUe4rTg_fN2kj4yW";
 
-  function saveProgression() { write(PROGRESSION_KEY, progression); }
+  function normalizeProgression() {
+    progression.unlockedIndex = Math.max(FIRST_PLAYABLE, Number(progression.unlockedIndex) || 0);
+    if (!progression.unlockProgress || typeof progression.unlockProgress !== "object") progression.unlockProgress = {};
+  }
+  function saveProgression() { normalizeProgression(); write(PROGRESSION_KEY, progression); }
+  function clearsFor(index) { return Math.min(UNLOCK_CLEARS, Number(progression.unlockProgress?.[DIFFICULTIES[index]?.[0]]) || 0); }
+  function unlockRule(index) { return `${DIFFICULTIES[index][1]}을 실수·힌트 없이 ${formatTime(DIFFICULTIES[index][2])} 안에 ${UNLOCK_CLEARS}번 완료해야 합니다. (현재 ${clearsFor(index)}/${UNLOCK_CLEARS})`; }
   function unlockedThemeCount() { return 12 + Math.floor(Math.max(0, progression.unlockedIndex) * 9 / 6); }
   function isThemeUnlocked(index) { return index < Math.min(21, unlockedThemeCount()); }
   function applyTheme(index) {
@@ -90,7 +99,7 @@
       button.title = unlocked ? theme[0] : `${theme[0]} · 난이도를 해금하면 사용할 수 있습니다`;
       button.setAttribute("aria-label", button.title);
       if (index < 21) button.style.background = theme[1];
-      button.addEventListener("click", () => unlocked ? applyTheme(index) : showNotice("잠긴 색상", "앞 난이도를 제한 시간 안에 완료하면 새 색상이 열립니다."));
+      button.addEventListener("click", () => unlocked ? applyTheme(index) : showNotice("잠긴 색상", "앞 난이도를 실수·힌트 없이 제한 시간 안에 3번 완료하면 새 색상이 열립니다."));
       panel.appendChild(button);
     });
     if ((selectedTheme === 21 && !progression.master) || (selectedTheme < 21 && !isThemeUnlocked(selectedTheme))) selectedTheme = 0;
@@ -117,7 +126,8 @@
       button.classList.toggle("locked", locked);
       button.classList.toggle("unlock-ready", index === progression.unlockedIndex);
       button.setAttribute("aria-disabled", String(locked));
-      button.title = locked ? `${DIFFICULTIES[index - 1][1]}을 ${formatTime(DIFFICULTIES[index - 1][2])} 안에 완료해야 합니다.` : "";
+      button.title = locked ? unlockRule(index - 1) : "";
+      if (index === 0) { button.hidden = true; button.classList.add("hidden"); }
     });
     renderMasteryCard();
   }
@@ -127,6 +137,10 @@
     return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
   }
 
+  function parseResultCount(label) {
+    const match = $("#resultGrid")?.textContent.match(new RegExp(`${label}\\s*(\\d+)회`));
+    return match ? Number(match[1]) : 99;
+  }
   function parseResultSeconds() {
     const match = $("#resultGrid")?.textContent.match(/완료 시간\s*(\d{2,}):(\d{2})/);
     return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
@@ -149,7 +163,17 @@
     saved.bestSeconds = saved.bestSeconds ? Math.min(saved.bestSeconds, seconds) : seconds;
     difficultyStats[key] = saved; write(DIFFICULTY_STATS_KEY, difficultyStats);
     let message = "기록이 저장되었습니다.";
-    if (index === progression.unlockedIndex && seconds <= DIFFICULTIES[index][2]) {
+    const mistakes = parseResultCount("실수"), hints = parseResultCount("힌트 사용");
+    if (index === progression.unlockedIndex && index >= FIRST_PLAYABLE) {
+      if (seconds <= DIFFICULTIES[index][2] && mistakes === 0 && hints === 0) {
+        progression.unlockProgress[key] = clearsFor(index) + 1;
+        message = `해금 조건 달성 ${clearsFor(index)}/${UNLOCK_CLEARS}.`;
+      } else {
+        const why = [seconds > DIFFICULTIES[index][2] ? `제한 시간 ${formatTime(DIFFICULTIES[index][2])} 초과` : "", mistakes ? `실수 ${mistakes}회` : "", hints ? `힌트 ${hints}회` : ""].filter(Boolean).join(", ");
+        message = `해금 조건 미달(${why}). 현재 ${clearsFor(index)}/${UNLOCK_CLEARS}.`;
+      }
+    }
+    if (index === progression.unlockedIndex && index >= FIRST_PLAYABLE && clearsFor(index) >= UNLOCK_CLEARS) {
       if (index < DIFFICULTIES.length - 1) {
         progression.unlockedIndex += 1;
         message = `${DIFFICULTIES[index + 1][1]} 난이도와 새 색상이 해금되었습니다!`;
@@ -174,12 +198,13 @@
     ensureMasteryCard();
     const card = $("#masteryCard"); if (!card) return;
     const rows = DIFFICULTIES.map((item, index) => {
+      if (index < FIRST_PLAYABLE) return "";
       const stat = difficultyStats[item[0]];
       const average = stat?.wins ? formatTime(Math.round(stat.totalSeconds / stat.wins)) : "기록 없음";
-      const status = index <= progression.unlockedIndex ? (index === progression.unlockedIndex && index < 6 ? `도전 · ${formatTime(item[2])}` : "해금") : "잠김";
+      const status = index <= progression.unlockedIndex ? (index === progression.unlockedIndex && (index < 6 || !progression.extremeTestUnlocked) ? `도전 ${clearsFor(index)}/${UNLOCK_CLEARS} · ${formatTime(item[2])}` : "해금") : "잠김";
       return `<div class="mastery-progress-row"><span>${item[1]} · 평균 ${average}</span><strong>${status}</strong></div>`;
     }).join("");
-    card.innerHTML = `<h3>난이도 도전 · 평균 시간</h3><p>각 난이도를 제한 시간 안에 완료하면 다음 난이도와 색상이 열립니다.</p><div class="mastery-progress">${rows}</div><button id="openSudokuTest" class="primary wide" type="button" ${progression.extremeTestUnlocked && !progression.master ? "" : "disabled"}>${progression.master ? "스도쿠의 달인 인증 완료" : progression.extremeTestUnlocked ? "스도쿠 테스트 시작" : "극한을 제한 시간 안에 완료하면 테스트 해금"}</button>${progression.master ? '<button id="openCertificate" class="secondary wide" type="button">스도쿠 자격증 열기</button>' : ""}`;
+    card.innerHTML = `<h3>난이도 도전 · 평균 시간</h3><p>각 난이도를 실수·힌트 없이 제한 시간 안에 ${UNLOCK_CLEARS}번 완료하면 다음 난이도와 색상이 열립니다.</p><div class="mastery-progress">${rows}</div><button id="openSudokuTest" class="primary wide" type="button" ${progression.extremeTestUnlocked && !progression.master ? "" : "disabled"}>${progression.master ? "스도쿠의 달인 인증 완료" : progression.extremeTestUnlocked ? "스도쿠 테스트 시작" : "극한을 실수·힌트 없이 제한 시간 안에 3번 완료하면 테스트 해금"}</button>${progression.master ? '<button id="openCertificate" class="secondary wide" type="button">스도쿠 자격증 열기</button>' : ""}`;
     $("#openSudokuTest")?.addEventListener("click", openSudokuTest);
     $("#openCertificate")?.addEventListener("click", openCertificate);
   }
@@ -297,7 +322,10 @@
       const remoteUsesCurrentLocks = remoteProgression.resetGeneration === LOCK_RESET_GENERATION
         && Number(remoteProgression.version) >= 25;
       if (remoteUsesCurrentLocks) {
+        const mergedClears = { ...(remoteProgression.unlockProgress || {}) };
+        for (const [k, v] of Object.entries(progression.unlockProgress || {})) mergedClears[k] = Math.max(Number(mergedClears[k]) || 0, Number(v) || 0);
         Object.assign(progression, mergeNumbers(progression, remoteProgression), {
+          unlockProgress: mergedClears,
           extremeTestUnlocked: Boolean(progression.extremeTestUnlocked || remoteProgression.extremeTestUnlocked),
           master: Boolean(progression.master || remoteProgression.master)
         });
@@ -370,12 +398,14 @@
 
   function init() {
     saveProgression();
-    const first = document.querySelector('.difficulty[data-difficulty="veryEasy"]');
-    if (progression.unlockedIndex === 0 && !document.querySelector(".difficulty.active")?.matches('[data-difficulty="veryEasy"]')) first?.click();
+    const first = document.querySelector('.difficulty[data-difficulty="easy"]');
+    const active = document.querySelector(".difficulty.active");
+    const activeIndex = DIFFICULTIES.findIndex((item) => item[0] === active?.dataset.difficulty);
+    if (!active || activeIndex < FIRST_PLAYABLE || activeIndex > progression.unlockedIndex) first?.click();
     document.addEventListener("click", (event) => {
       const button = event.target.closest?.(".difficulty"); if (!button) return;
       const index = DIFFICULTIES.findIndex((item) => item[0] === button.dataset.difficulty);
-      if (index > progression.unlockedIndex) { event.preventDefault(); event.stopImmediatePropagation(); showNotice("잠긴 난이도", `${DIFFICULTIES[index - 1][1]}을 ${formatTime(DIFFICULTIES[index - 1][2])} 안에 완료해야 합니다.`); }
+      if (index > progression.unlockedIndex) { event.preventDefault(); event.stopImmediatePropagation(); showNotice("잠긴 난이도", unlockRule(index - 1)); }
     }, true);
     $("#startGame")?.addEventListener("click", (event) => { const active = document.querySelector(".difficulty.active"), index = DIFFICULTIES.findIndex((item) => item[0] === active?.dataset.difficulty); if (index > progression.unlockedIndex) { event.preventDefault(); event.stopImmediatePropagation(); showNotice("잠긴 난이도", "앞 난이도를 먼저 해금해 주세요."); } }, true);
     const observer = new MutationObserver(() => processResult()); observer.observe($("#resultScreen"), { attributes: true, attributeFilter: ["class", "hidden"] });

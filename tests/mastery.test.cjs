@@ -3,15 +3,17 @@ const fs = require("node:fs");
 
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "sudoku-mastery-v24.js"), "utf8");
 const expected = [
-  ["veryEasy", "매우 쉬움", "3 \\* 60"], ["easy", "쉬움", "4 \\* 60"],
-  ["medium", "보통", "6 \\* 60"], ["hard", "어려움", "8 \\* 60"],
-  ["expert", "전문가", "11 \\* 60"], ["master", "마스터", "14 \\* 60"],
-  ["extreme", "극한", "18 \\* 60"],
+  ["veryEasy", "튜토리얼", "3 \\* 60"], ["easy", "쉬움", "3 \\* 60"],
+  ["medium", "보통", "5 \\* 60"], ["hard", "어려움", "6 \\* 60"],
+  ["expert", "전문가", "9 \\* 60"], ["master", "마스터", "12 \\* 60"],
+  ["extreme", "극한", "16 \\* 60"],
 ];
 
 for (const [key, label, limit] of expected) {
   assert.match(source, new RegExp(`\\["${key}", "${label}", ${limit}\\]`));
 }
+assert.match(source, /const UNLOCK_CLEARS = 3;/);
+assert.match(source, /mistakes === 0 && hints === 0/);
 assert.match(source, /id="accountUsername"/);
 assert.match(source, /sudoku_is_admin_v1/);
 assert.doesNotMatch(source, /admin-auth|sudokuAdminCode/);

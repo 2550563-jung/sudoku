@@ -331,3 +331,106 @@ body.in-game .board {
   body.in-game .tools b { min-height: 20px; font-size: 17px; }
   body.in-game .number-pad button { aspect-ratio: auto; height: 42px; border-radius: 10px; font-size: 21px; }
 }
+
+/* ===== 튜토리얼 ===== */
+body.tutorial-open { overflow: hidden; }
+.tutorial-overlay { position: fixed; inset: 0; z-index: 60; display: grid; justify-items: center; overflow: hidden; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); }
+.tutorial-card { width: min(100%, 520px); height: 100%; min-height: 0; display: grid; grid-template-rows: auto auto minmax(120px, 1fr) auto auto; gap: 7px; }
+.tutorial-board-wrap { min-height: 0; container-type: size; display: grid; place-items: center; }
+.tutorial-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+.tutorial-head button { border: 0; border-radius: 999px; padding: 7px 12px; background: var(--card); color: var(--strong); font-weight: 600; box-shadow: var(--shadow); }
+.tutorial-bubble { position: relative; max-height: 38dvh; overflow-y: auto; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); border: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.tutorial-bubble h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; color: var(--strong); }
+.tutorial-bubble p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.tutorial-hint { margin-top: 6px !important; color: var(--accent); font-size: 13px !important; }
+.tutorial-hint:empty { display: none; }
+.tutorial-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.tutorial-nav button { border: 0; border-radius: 11px; padding: 8px 14px; background: var(--peer); font-weight: 600; }
+.tutorial-nav .primary { background: var(--accent); color: #fff; }
+.tutorial-nav button:disabled { opacity: .5; }
+.tutorial-board { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; border: 2px solid var(--text); background: var(--text); width: min(100cqw, 100cqh, 460px); aspect-ratio: 1; }
+.tcell { position: relative; border: 0; padding: 0; background: #fff; color: var(--correct); font-size: clamp(16px, 4.6vw, 24px); font-weight: 400; transition: background .2s; }
+.tcell.given { color: var(--text); font-weight: 500; }
+.tcell.box-right { border-right: 1.5px solid var(--text); }
+.tcell.box-bottom { border-bottom: 1.5px solid var(--text); }
+.tcell.area { background: color-mix(in srgb, var(--soft) 80%, #fff); }
+.tcell.cross { background: #e2e8f0; }
+.tcell.number { font-weight: 700; color: var(--accent); }
+.tcell.same { font-weight: 700; background: var(--soft); }
+.tcell.bad { color: var(--danger); font-weight: 700; }
+.tcell.selected { outline: 1.5px solid var(--accent); outline-offset: -1.5px; z-index: 1; }
+.tcell.focus { animation: tutorialPulse 1.1s ease-in-out infinite; z-index: 2; }
+@keyframes tutorialPulse { 0%, 100% { box-shadow: inset 0 0 0 2px var(--accent); background: #fff; } 50% { box-shadow: inset 0 0 0 3px var(--accent); background: color-mix(in srgb, var(--accent) 22%, #fff); } }
+.tnotes { position: absolute; inset: 1px; display: grid; grid-template-columns: repeat(3, 1fr); font-size: clamp(9px, 2.8vw, 14px); line-height: 1; color: var(--muted); }
+.tnotes span { display: grid; place-items: center; }
+.tnotes .match { color: var(--accent); font-weight: 700; }
+.tutorial-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tutorial-tools button { border: 0; border-radius: 11px; padding: 6px 2px; background: var(--card); font-size: 17px; display: grid; justify-items: center; box-shadow: 0 2px 8px rgb(15 23 42 / 6%); }
+.tutorial-tools small { font-size: 11px; color: var(--muted); }
+.tutorial-tools button.active { background: var(--accent); color: #fff; }
+.tutorial-tools button.active small { color: #fff; }
+.tutorial-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+.tutorial-pad button { border: 0; border-radius: 10px; height: 42px; background: var(--soft); color: var(--strong); font-size: 20px; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .tcell.focus { animation: none; box-shadow: inset 0 0 0 3px var(--accent); } }
+
+/* ===== 설정 ===== */
+#soundToggle, #openStats { display: none !important; }
+.settings-button { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 14px; padding: 10px 12px; background: var(--card); color: var(--strong); font-weight: 600; box-shadow: var(--shadow); }
+.settings-button span { font-size: 16px; line-height: 1; }
+@media (max-width: 480px) { .settings-button b { display: none; } body.in-game .settings-button { padding: 7px 9px; border-radius: 11px; } }
+body.settings-open { overflow: hidden; }
+.settings-overlay { position: fixed; inset: 0; z-index: 55; display: grid; place-items: start center; overflow-y: auto; padding: max(10px, env(safe-area-inset-top)) 10px 24px; background: rgb(15 23 42 / 38%); backdrop-filter: blur(4px); }
+.settings-panel { width: min(100%, 560px); display: grid; gap: 10px; }
+.settings-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.settings-head h2 { margin: 0; font-size: 19px; font-weight: 600; color: var(--strong); }
+.settings-head button { border: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--peer); font-size: 16px; }
+.settings-section { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.settings-section h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: var(--strong); }
+.settings-section .wide { margin-top: 2px; }
+.settings-section.fancy { background: linear-gradient(135deg, color-mix(in srgb, var(--soft) 70%, #fff), #fff 55%, color-mix(in srgb, #f0abfc 25%, #fff)); }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #eef2f7; }
+.settings-row:last-of-type { border-bottom: 0; }
+.settings-row > span { display: grid; gap: 2px; }
+.settings-row strong { font-size: 14px; font-weight: 500; }
+.settings-row small { font-size: 12px; color: var(--muted); }
+.settings-seg { min-width: 170px; }
+.settings-switch { appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 46px; height: 28px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s; }
+.settings-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 25%); transition: transform .2s; }
+.settings-switch:checked { background: var(--accent); }
+.settings-switch:checked::after { transform: translateX(18px); }
+.settings-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.settings-stats div { padding: 8px 6px; border-radius: 12px; background: var(--peer); text-align: center; }
+.settings-stats small { display: block; font-size: 11px; color: var(--muted); }
+.settings-stats strong { font-size: 15px; font-weight: 600; }
+.settings-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+.settings-table th { color: var(--muted); font-weight: 500; padding: 4px; }
+.settings-table td { padding: 5px 4px; border-top: 1px solid #eef2f7; }
+@media (max-width: 400px) { .settings-stats { grid-template-columns: repeat(2, 1fr); } .settings-seg { min-width: 140px; } }
+
+/* 게임 도움 옵션 */
+body.opt-no-same .cell.same { background: #fff; font-weight: 400; }
+body.opt-no-same .cell.same.given { font-weight: 500; }
+body.opt-no-same .cell.same.peer { background: var(--peer); }
+body.opt-no-peer .cell.peer { background: #fff; }
+body.opt-no-peer.opt-no-same .cell.same.peer { background: #fff; }
+body.opt-no-note-match .notes-grid .note-match { color: var(--muted); font-weight: 400; }
+body.opt-no-green { --correct: var(--accent); }
+body.opt-hide-timer #timer { visibility: hidden; }
+body.opt-font-small .cell { font-size: clamp(14px, 4vw, 23px); }
+body.opt-font-large .cell { font-size: clamp(20px, 6.2vw, 34px); }
+
+/* 화려한 효과 */
+.cell.fx-pop { position: relative; z-index: 2; animation: fxPop .38s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes fxPop { 0% { transform: scale(1.35); text-shadow: 0 0 14px currentColor; } 100% { transform: scale(1); text-shadow: none; } }
+.cell.fx-sparkle { animation: fxSparkle .9s ease-out var(--fx-delay, 0ms); }
+@keyframes fxSparkle { 30% { background: color-mix(in srgb, #fde047 70%, #fff); box-shadow: inset 0 0 12px #facc15; } }
+.fx-confetti { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.fx-confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 2px; opacity: .95; animation: fxFall var(--t) cubic-bezier(.2, .6, .4, 1) var(--d) forwards; }
+@keyframes fxFall { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: .9; } }
+body.opt-anim-bg { background: linear-gradient(120deg, var(--bg), color-mix(in srgb, var(--soft) 80%, #fff), color-mix(in srgb, var(--accent) 18%, #fff), var(--bg)); background-size: 300% 300%; animation: fxBg 14s ease-in-out infinite; }
+@keyframes fxBg { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+body.opt-rainbow .board-card { border: 3px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, conic-gradient(from var(--fx-angle, 0deg), #f43f5e, #f59e0b, #facc15, #10b981, #06b6d4, #6366f1, #d946ef, #f43f5e) border-box; animation: fxSpin 4s linear infinite; }
+@property --fx-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes fxSpin { to { --fx-angle: 360deg; } }
+body.opt-neon .cell { text-shadow: 0 0 6px color-mix(in srgb, currentColor 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .cell.fx-pop, .cell.fx-sparkle, body.opt-anim-bg, body.opt-rainbow .board-card { animation: none; } }
