@@ -50,68 +50,49 @@
   //  next: '다음' 버튼으로 넘어감 / done: 조건을 만족하면 자동으로 넘어감
   //  area: 옅게 강조할 칸, cross: 회색으로 막을 칸, number: 진하게 표시할 숫자, focus: 반짝일 칸
   const STEPS = [
-    { id: "choose", title: "스도쿠를 해 본 적 있나요?", text: "처음이라면 규칙부터 차근차근, 규칙을 안다면 푸는 요령부터 시작할 수 있어요.", choose: true },
-    { title: "판 살펴보기", text: "스도쿠 판은 가로 9칸 × 세로 9칸, 모두 81칸이에요. 굵은 선은 판을 3×3 크기의 작은 칸 9개로 나눠요. 검은 숫자는 처음부터 주어진 숫자라 바꿀 수 없어요.", next: true },
-    { title: "규칙 1 · 가로줄", text: "강조된 가로줄처럼, 모든 가로줄에는 1부터 9까지가 딱 한 번씩 들어가요. 같은 숫자가 두 번 들어가면 안 돼요.", area: () => rowCells(0), next: true },
-    { title: "규칙 2 · 세로줄", text: "모든 세로줄에도 1부터 9까지가 딱 한 번씩 들어가요.", area: () => colCells(8), next: true },
-    { title: "규칙 3 · 3×3 칸", text: "굵은 선으로 나뉜 3×3 칸 9개에도 각각 1부터 9까지가 딱 한 번씩 들어가요. 이 세 가지가 규칙의 전부예요!", area: () => boxCells(6), next: true },
+    { id: "choose", title: "스도쿠를 해 본 적 있나요?", text: "처음이라면 판과 규칙부터 차근차근 배워요. 규칙을 이미 안다면 '푸는 요령'부터 시작할 수 있어요. 어느 쪽이든 언제든 오른쪽 위 '건너뛰기'로 끝낼 수 있어요.", choose: true },
+    { title: "판 살펴보기", text: "스도쿠 판은 가로 9칸 × 세로 9칸, 모두 81칸이에요. 굵은 선이 판을 3×3 크기의 작은 칸 9개로 나눠요. 검은 숫자는 처음부터 주어진 단서라서 바꿀 수 없고, 빈칸에만 숫자를 넣을 수 있어요. 목표는 빈칸을 모두 채우는 거예요.", next: true },
     {
-      title: "첫 숫자 넣기", text: "이 가로줄에는 7만 빠져 있어요. ① 반짝이는 칸을 누르고 ② 아래 숫자 패드에서 7을 누르세요.",
+      title: "규칙은 딱 세 가지", text: "1부터 9까지의 숫자가 ① 파란 가로줄 하나에 한 번씩, ② 초록 세로줄 하나에 한 번씩, ③ 노란 3×3 칸 하나에 한 번씩 들어가야 해요. 그래서 한 줄이나 한 칸 안에 같은 숫자가 두 번 나오면 틀린 거예요. 판의 모든 줄과 칸이 이 규칙을 지켜요.",
+      areas: () => [[rowCells(0), "area-a"], [colCells(8), "area-b"], [boxCells(6), "area-c"]], next: true
+    },
+    {
+      title: "첫 숫자 넣기", text: "강조된 가로줄을 왼쪽부터 읽으면 5, 3, 4, 6, ?, 8, 9, 1, 2예요. 1~9 중 없는 숫자는 7이죠. ① 반짝이는 칸을 누르고 ② 아래 숫자 패드에서 7을 누르세요. 이렇게 '한 줄에 빈칸이 하나뿐'이면 빠진 숫자가 바로 답이에요.",
       area: () => rowCells(0), focus: CELL_ROW, done: filled(CELL_ROW)
     },
     {
-      title: "스스로 찾기 · 가로줄", text: "이번엔 직접 찾아보세요. 맨 아래 가로줄에 1~9 중 없는 숫자는 무엇일까요?",
-      hint: "3, 4, 5, 8, 6, 1, 7, 9가 있어요. 빠진 숫자는 2예요.",
-      area: () => rowCells(8), focus: CELL_ROW2, done: filled(CELL_ROW2)
-    },
-    {
-      title: "스스로 찾기 · 세로줄", text: "세로줄도 똑같아요. 이 세로줄에 없는 숫자를 반짝이는 칸에 넣어 보세요.",
-      hint: "위에서부터 2, 8, 7, 3, ?, 6, 4, 5, 9 — 빠진 숫자는 1이에요.",
-      area: () => colCells(8), focus: CELL_COL, done: filled(CELL_COL)
-    },
-    {
-      title: "스스로 찾기 · 3×3 칸", text: "3×3 칸 안에서도 빠진 숫자를 찾을 수 있어요. 이 칸에 없는 숫자는?",
-      hint: "9, 6, 1, 2, 7, 3, 4, 5가 있어요. 빠진 숫자는 8이에요.",
+      title: "스스로 찾기 · 3×3 칸", text: "같은 방법은 3×3 칸에서도 통해요. 강조된 왼쪽 아래 3×3 칸에는 빈칸이 하나뿐이에요. 칸 안의 숫자 8개를 하나씩 세어 보고, 1~9 중 빠진 숫자를 반짝이는 칸에 넣어 보세요.",
+      hint: "칸 안에 9, 6, 1, 2, 7, 3, 4, 5가 있어요. 빠진 숫자는 8이에요.",
       area: () => boxCells(6), focus: CELL_BOX, done: filled(CELL_BOX)
     },
-    { id: "skilled", title: "두 방향 같이 보기", text: "빈칸이 두 개면 어떻게 할까요? 강조된 가로줄에는 5와 6이 빠져 있어요. 그런데 반짝이는 칸의 세로줄을 보면 이미 6(진한 숫자)이 있죠? 그러니 이 칸에는 6이 못 들어가요.", area: () => [...rowCells(2), ...colCells(6)], number: 6, focus: CELL_TWO, next: true },
     {
-      title: "두 방향 같이 보기", text: "그럼 반짝이는 칸에 들어갈 숫자는? 넣어 보세요.",
+      id: "skilled", title: "두 방향 같이 보기", text: "빈칸이 두 개라면? 파란 가로줄에는 5와 6이 빠져 있어서 반짝이는 칸은 5 아니면 6이에요. 이제 그 칸의 초록 세로줄을 보세요. 아래쪽에 이미 6(진하게 표시)이 있죠? 한 세로줄에 6이 두 번 올 수 없으니 이 칸은 6이 될 수 없어요. 그럼 답은? 넣어 보세요.",
       hint: "5와 6 중 6은 세로줄에 이미 있어요. 그러니 5예요.",
-      area: () => rowCells(2), focus: CELL_TWO, done: filled(CELL_TWO)
+      areas: () => [[rowCells(2), "area-a"], [colCells(6), "area-b"]], numberCells: [at(7, 6)], focus: CELL_TWO, done: filled(CELL_TWO)
     },
     {
-      title: "남은 칸 채우기", text: "가로줄에 빈칸이 하나 남았어요. 이제 쉽죠?",
-      hint: "5를 넣었으니 남은 숫자는 6이에요.",
-      area: () => rowCells(2), focus: CELL_TWO_REST, done: filled(CELL_TWO_REST)
+      title: "숫자 하나로 자리 찾기 (1/2)", text: "빈칸이 많을 땐 반대로 생각해요. '이 칸에 뭐가 들어갈까?' 대신 '숫자 5는 이 3×3 칸 어디에 들어갈 수 있을까?'를 보는 거예요. 노란 가운데 칸에는 아직 5가 없어요. 그런데 가운데 칸 바로 위·아래 줄에 진하게 표시한 5가 하나씩 있죠? 5가 있는 줄에는 5를 또 넣을 수 없으니 그 줄을 회색으로 막았어요.",
+      areas: () => [[boxCells(4), "area-c"]], cross: () => [...rowCells(3), ...rowCells(5)], numberCells: [at(3, 1), at(5, 7)], next: true
     },
-    { title: "요령 · 숫자 하나로 자리 찾기 (1/3)", text: "빈칸이 많을 땐 숫자 하나를 정해 '이 숫자가 어디 들어갈 수 있을까?'를 생각해요. 가운데 3×3 칸에는 아직 5가 없어요. 판에 있는 5를 진하게 표시했어요.", area: () => boxCells(4), number: CROSS_NUMBER, next: true },
-    { title: "요령 · 숫자 하나로 자리 찾기 (2/3)", text: "5가 이미 있는 가로줄에는 5를 또 넣을 수 없어요. 그 줄을 회색으로 막았어요. 가운데 칸의 빈칸 중 회색이 아닌 곳은 몇 개일까요?", area: () => boxCells(4), cross: () => [...rowCells(3), ...rowCells(5)], number: CROSS_NUMBER, next: true },
     {
-      title: "요령 · 숫자 하나로 자리 찾기 (3/3)", text: "맞아요, 하나뿐이에요! 반짝이는 칸에 5를 넣으세요.",
+      title: "숫자 하나로 자리 찾기 (2/2)", text: "가운데 칸의 빈칸 중 회색으로 막히지 않은 곳을 세어 보세요. 딱 하나, 반짝이는 칸뿐이에요. 5는 이 칸 어딘가에 꼭 들어가야 하니 여기가 답이에요. 5를 넣어 보세요. 실제 게임에서도 1부터 9까지 숫자를 바꿔 가며 이렇게 찾으면 대부분 풀려요.",
       hint: "회색으로 막히지 않은 빈칸은 반짝이는 칸 하나예요.",
-      area: () => boxCells(4), cross: () => [...rowCells(3), ...rowCells(5)], number: CROSS_NUMBER, focus: CELL_CROSS, done: filled(CELL_CROSS)
+      areas: () => [[boxCells(4), "area-c"]], cross: () => [...rowCells(3), ...rowCells(5)], numberCells: [at(3, 1), at(5, 7)], focus: CELL_CROSS, done: filled(CELL_CROSS)
     },
-    { title: "요령 · 후보 지우기 (1/2)", text: "반짝이는 칸은 가로줄·세로줄·3×3 칸 모두 빈칸이 여러 개라 바로 안 보여요. 이럴 땐 이 칸과 같은 줄·칸(강조된 곳)에 이미 있는 숫자를 하나씩 지워 봐요.", area: () => peers(CELL_NAKED), focus: CELL_NAKED, next: true },
     {
-      title: "요령 · 후보 지우기 (2/2)", text: "강조된 곳에 있는 숫자를 1~9에서 모두 지우면 딱 하나가 남아요. 그 숫자를 넣어 보세요.",
+      title: "후보 지우기", text: "반짝이는 칸은 가로줄·세로줄·3×3 칸 모두 빈칸이 여러 개라 위 방법들로는 바로 안 보여요. 이럴 땐 1~9를 떠올리고, 강조된 곳(같은 가로줄·세로줄·3×3 칸)에 이미 있는 숫자를 하나씩 지워 봐요. 1 있음, 2 있음, 3 있음… 이렇게 지우다 보면 딱 하나만 남아요. 남은 숫자를 넣어 보세요.",
       hint: "강조된 곳에 1, 2, 3, 4, 5, 7, 8, 9가 있어요. 남는 건 6이에요.",
       area: () => peers(CELL_NAKED), focus: CELL_NAKED, done: filled(CELL_NAKED)
     },
-    { title: "틀리면 어떻게 돼요?", text: "틀린 숫자는 빨갛게 표시되고, 왜 틀렸는지(같은 줄에 이미 있는 숫자 등)를 알려 드려요. 실제 게임에서는 틀릴 때마다 실수 1회, 3회가 되면 실패예요. 튜토리얼에서는 마음껏 틀려도 돼요!", next: true },
+    { title: "틀리면 어떻게 돼요?", text: "틀린 숫자는 빨갛게 표시돼요. 튜토리얼에서는 같은 줄·칸에 겹치는 숫자를 빨간 테두리로 짚어 주며 왜 틀렸는지 알려 드려요. 실제 게임에서는 틀릴 때마다 '실수'가 1회 늘고, 3회가 되면 그 판은 실패예요. 같은 칸에 같은 오답을 다시 넣는 건 실수로 세지 않아요.", next: true },
     {
-      title: "메모 사용하기", text: "답이 두 개 중 하나처럼 헷갈릴 땐 후보를 메모해요. ① 아래 '✎ 메모'를 켜고 ② 반짝이는 칸을 누른 뒤 ③ 후보 6과 9를 눌러 보세요.",
+      title: "메모 사용하기", text: "답이 두 개 중 하나처럼 헷갈리면 후보를 작게 적어 두세요. ① 아래 '✎ 메모'를 켜고(파랗게 바뀌어요) ② 반짝이는 칸을 누른 뒤 ③ 후보 6과 9를 누르세요. 같은 숫자를 다시 누르면 메모가 지워져요. 나중에 줄이나 칸에서 6이나 9가 정해지면 남은 하나가 답이 돼요.",
       hint: "메모 버튼이 파랗게 켜져 있어야 작은 숫자로 들어가요.",
       focus: MEMO_CELL, memo: true, done: (st) => [6, 9].every((n) => st.notes[MEMO_CELL].includes(n))
     },
-    { title: "메모 끄기와 다른 도구", text: "✎ 메모를 한 번 더 누르면 다시 큰 숫자로 입력돼요. ⌫ 지우기는 칸을 비우고, ↶ 되돌리기는 방금 한 동작을 취소해요. 💡 힌트는 칸 하나의 답을 알려 줘요.", next: true },
-    {
-      title: "같은 숫자 한눈에 보기", text: "숫자가 있는 칸을 누르면 판의 같은 숫자와 메모가 진하게 강조돼요. 아무 숫자 칸이나 눌러 보세요.",
-      done: (st) => st.selected >= 0 && st.values[st.selected] > 0
-    },
-    { title: "실제 게임 화면", text: "실제 게임 위쪽에는 이런 표시가 있어요. 실수는 3번까지, 시간은 계속 흐르고, 힌트는 판마다 1~4개(극한은 0개) 주어져요. 기록은 랭킹에 올라가요.", mock: true, next: true },
-    { title: "해금과 ★완벽", text: "처음엔 '쉬움'만 열려 있어요. 실수·힌트 없이 제한 시간 안에 깨면 다음 난이도가 열려요. 아주 빠르게, 아주 많이, 또는 메모·힌트 없이 연속으로 깨면 ★완벽과 특별 색상을 받아요.", next: true },
-    { title: "마지막 · 직접 완성하기", text: "배운 걸 모두 써서 남은 빈칸을 채워 판을 완성해 보세요. 막히면 💡 힌트를 눌러도 돼요.", free: true, done: (st) => st.values.every((v, i) => v === SOLUTION[i]) },
+    { title: "도구와 같은 숫자 보기", text: "✎ 메모를 한 번 더 누르면 큰 숫자 입력으로 돌아와요. ⌫ 지우기는 선택한 칸을 비우고, ↶ 되돌리기는 방금 한 동작을 취소해요. 💡 힌트는 칸 하나의 답을 알려 줘요. 또 숫자가 있는 칸을 누르면 판의 같은 숫자와 메모 속 같은 숫자가 진하게 강조돼서, 그 숫자가 어디 있는지 한눈에 보여요. 지금 아무 숫자 칸이나 눌러 보세요.", next: true },
+    { title: "실제 게임 화면과 해금", text: "실제 게임 위쪽에는 아래처럼 난이도·실수·시간·힌트가 보여요. 처음엔 '쉬움'만 열려 있고, 실수·힌트 없이 제한 시간 안에 깨면 다음 난이도와 새 색상이 열려요. 아주 빠르게, 아주 많이, 또는 메모·힌트 없이 연속으로 깨면 ★완벽과 특별 색상을 받아요. 모든 기록은 랭킹에도 올라가요.", mock: true, next: true },
+    { title: "마지막 · 직접 완성하기", text: "이제 배운 방법을 모두 써서 남은 빈칸을 채워 보세요. 순서 팁: ① 빈칸이 하나뿐인 줄·칸 → ② 숫자 하나씩 자리 찾기 → ③ 후보 지우기. 막히면 💡 힌트를 눌러도 돼요.", free: true, done: (st) => st.values.every((v, i) => v === SOLUTION[i]) },
     { title: "튜토리얼 수료! 🎓", text: "", finish: true }
   ];
   const stepIndex = (id) => STEPS.findIndex((x) => x.id === id);
@@ -272,7 +253,7 @@
       extra.querySelector('[data-go="new"]').addEventListener("click", () => advance(1));
       extra.querySelector('[data-go="skilled"]').addEventListener("click", () => {
         // 앞 단계 칸은 미리 채워 두고 요령부터 시작한다.
-        [CELL_ROW, CELL_ROW2, CELL_COL, CELL_BOX].forEach((i) => { s.values[i] = SOLUTION[i]; });
+        [CELL_ROW, CELL_BOX].forEach((i) => { s.values[i] = SOLUTION[i]; });
         jump("skilled");
       });
     } else if (cur.mock) {
@@ -295,6 +276,8 @@
     o.querySelector("#tutorialMemo").classList.toggle("active", s.memo);
     o.querySelector(".tutorial-card").classList.toggle("needs-memo", Boolean(cur.memo) && !s.memo);
     const area = new Set(cur.area ? cur.area() : []);
+    const areaClass = new Map();
+    (cur.areas ? cur.areas() : []).forEach(([cells, cls]) => cells.forEach((i) => areaClass.set(i, areaClass.has(i) ? "area-mix" : cls)));
     const cross = new Set(cur.cross ? cur.cross() : []);
     const focus = cur.focus;
     const selVal = s.selected >= 0 ? s.values[s.selected] : 0;
@@ -305,8 +288,9 @@
       if (rowOf(i) === 2 || rowOf(i) === 5) cls.push("box-bottom");
       if (PUZZLE[i]) cls.push("given");
       if (area.has(i)) cls.push("area");
+      if (areaClass.has(i)) cls.push(areaClass.get(i));
       if (cross.has(i)) cls.push("cross");
-      if (cur.number && v === cur.number) cls.push("number");
+      if ((cur.number && v === cur.number) || cur.numberCells?.includes(i)) cls.push("number");
       if (i === focus && !(cur.done && cur.done(s))) cls.push("focus");
       if (i === s.selected) cls.push("selected");
       if (v && !PUZZLE[i]) cls.push(v === SOLUTION[i] ? "ok" : "bad");

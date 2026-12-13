@@ -22,17 +22,14 @@ const fill = (i) => { v[i] = T.SOLUTION[i]; };
 // 단계 순서대로 조건을 확인한다.
 assert.deepEqual(holes(v, row(0)), [C.CELL_ROW], "가로줄 단계");
 fill(C.CELL_ROW);
-assert.deepEqual(holes(v, row(8)), [C.CELL_ROW2], "가로줄 스스로 찾기");
-fill(C.CELL_ROW2);
-assert.deepEqual(holes(v, col(8)), [C.CELL_COL], "세로줄 단계");
-fill(C.CELL_COL);
 assert.deepEqual(holes(v, box(6)), [C.CELL_BOX], "3×3 칸 단계");
 fill(C.CELL_BOX);
 // 두 방향: 2행 빈칸은 2개, 그 칸 후보는 하나(세로줄 때문에)
 assert.deepEqual(holes(v, row(2)).sort((a, b) => a - b), [C.CELL_TWO, C.CELL_TWO_REST].sort((a, b) => a - b));
 assert.deepEqual(T.candidates(v, C.CELL_TWO), [T.SOLUTION[C.CELL_TWO]]);
 assert.ok(col(C.CELL_TWO % 9).some((k) => v[k] === 6), "세로줄에 6이 있어야 한다");
-fill(C.CELL_TWO); fill(C.CELL_TWO_REST);
+fill(C.CELL_TWO);
+assert.ok(row(3).some((k) => v[k] === 5) && row(5).some((k) => v[k] === 5), "위·아래 줄에 5");
 // 5 찾기: 가운데 칸에서 5가 갈 수 있는 빈칸은 하나
 const fives = holes(v, box(4)).filter((i) => !row(Math.floor(i / 9)).some((k) => v[k] === 5) && !col(i % 9).some((k) => v[k] === 5));
 assert.deepEqual(fives, [C.CELL_CROSS]);

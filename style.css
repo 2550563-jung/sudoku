@@ -469,3 +469,8 @@ body.opt-neon .cell { text-shadow: 0 0 6px color-mix(in srgb, currentColor 55%, 
 .tutorial-finish-stats { display: flex; gap: 12px; font-size: 13px; color: var(--muted); }
 .tutorial-finish-stats b { color: var(--strong); }
 @media (prefers-reduced-motion: reduce) { .tcell.praise, .tcell.conflict, .tutorial-mascot.bounce, .tutorial-card.needs-memo #tutorialMemo, .tutorial-badge { animation: none; } }
+.tcell.area-a { background: color-mix(in srgb, #3b82f6 18%, #fff); }
+.tcell.area-b { background: color-mix(in srgb, #22c55e 20%, #fff); }
+.tcell.area-c { background: color-mix(in srgb, #facc15 28%, #fff); }
+.tcell.area-mix { background: color-mix(in srgb, #14b8a6 26%, #fff); }
+.tcell.cross.area-c { background: #e2e8f0; }
