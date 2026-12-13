@@ -113,9 +113,9 @@ h2 { margin: 4px 0 10px; }
 }
 .cell {
   position: relative; min-width: 0; border: 0; padding: 0; background: #fff;
-  color: var(--accent); font-size: clamp(18px, 5vw, 29px); font-weight:300;
+  color: var(--accent); font-size: clamp(18px, 5vw, 29px); font-weight:400;
 }
-.cell.given { color: var(--text); font-weight:400; }
+.cell.given { color: var(--text); font-weight:500; }
 .cell.peer { background: var(--peer); }
 .cell.same { background: var(--soft); }
 .cell.selected { background: color-mix(in srgb, var(--soft) 72%, #fff); outline: 1.5px solid var(--accent); outline-offset: -1.5px; z-index: 1; }
