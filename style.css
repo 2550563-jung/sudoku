@@ -293,21 +293,27 @@ body[data-layout="landscape"] #gameScreen .number-pad { align-self: start; grid-
 }
 
 /* ===== 게임 화면: 브라우저 주소창이 보이는 폰에서도 숫자 버튼까지 한 화면에 들어오게 ===== */
-body.in-game .layout-panel { display: none; }
+/* 게임 중에도 화면 배치 카드는 보이되, 한 줄로 작게 */
+body.in-game .layout-panel { flex-direction: row; align-items: center; gap: 8px; padding: 5px 8px; margin-bottom: 8px; }
+body.in-game .layout-panel > span { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+body.in-game .layout-panel > span small { font-size: 11px; }
+body.in-game .layout-panel > span strong { font-size: 13px; }
+body.in-game .layout-panel .segmented { flex: 1; padding: 2px; }
+body.in-game .layout-panel .segmented button { padding: 4px 6px; }
 body.in-game .app { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 body.in-game .topbar { margin-bottom: 8px; }
 body.in-game .game-head { margin-bottom: 8px; }
 body.in-game .message { min-height: 20px; margin: 4px 0; font-size: 14px; }
 body.in-game .tools { margin: 4px 0 8px; }
 /* 판 한 변 = min(사용 가능한 너비, 화면 높이 - 판을 뺀 나머지 요소 높이) */
-body.in-game #gameScreen { --game-chrome: 330px; }
+body.in-game #gameScreen { --game-chrome: 372px; }
 body.in-game .board {
   width: min(100%, 610px, calc(100vh - var(--game-chrome)));
   width: min(100%, 610px, calc(100dvh - var(--game-chrome)));
 }
 
 @media (max-width: 480px) {
-  body.in-game #gameScreen { --game-chrome: 292px; }
+  body.in-game #gameScreen { --game-chrome: 300px; }
   body.in-game .topbar { gap: 6px; }
   body.in-game .brand-mark { width: 32px; height: 32px; border-radius: 10px; }
   body.in-game .brand strong { font-size: 19px; }
@@ -318,8 +324,4 @@ body.in-game .board {
   body.in-game .tools button { padding: 5px 2px; border-radius: 10px; }
   body.in-game .tools b { min-height: 20px; font-size: 17px; }
   body.in-game .number-pad button { aspect-ratio: auto; height: 42px; border-radius: 10px; font-size: 21px; }
-}
-@media (max-width: 480px) and (max-height: 600px) {
-  body.in-game .tools small { display: none; }
-  body.in-game #gameScreen { --game-chrome: 276px; }
 }
