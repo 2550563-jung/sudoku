@@ -7,6 +7,7 @@
   --text: #172033;
   --muted: #64748b;
   --danger: #dc2626;
+  --correct: #15803d;
   --peer: #f1f5f9;
   --shadow: 0 16px 44px rgb(15 23 42 / 10%);
 }
@@ -119,6 +120,8 @@ h2 { margin: 4px 0 10px; }
 .cell.peer { background: var(--peer); }
 .cell.same { background: var(--soft); }
 .cell.selected { background: color-mix(in srgb, var(--soft) 72%, #fff); outline: 1.5px solid var(--accent); outline-offset: -1.5px; z-index: 1; }
+/* 내가 넣은 맞은 숫자는 초록(초록 계열 테마에서는 파랑)으로, 선택 강조와 구별 */
+.cell:not(.given):not(.bad) { color: var(--correct); }
 .cell.bad { color: var(--danger); }
 .cell.box-right { border-right: 1.5px solid var(--text); }
 .cell.box-bottom { border-bottom: 1.5px solid var(--text); }
