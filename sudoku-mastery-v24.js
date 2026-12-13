@@ -2,7 +2,8 @@
   "use strict";
 
   const VERSION = 27;
-  const LOCK_RESET_GENERATION = 2;
+  // 3: v46에서 모든 해금·난이도별 기록을 초기화했다(기기와 계정 모두).
+  const LOCK_RESET_GENERATION = 3;
   const PROFILE_KEY = "sudoku-profile-v5";
   const PROGRESSION_KEY = "sudoku-progression-v2";
   const DIFFICULTY_STATS_KEY = "sudoku-difficulty-stats-v1";
@@ -58,6 +59,7 @@
   const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
   const defaultProgression = () => ({ version: VERSION, resetGeneration: LOCK_RESET_GENERATION, unlockedIndex: 0, extremeTestUnlocked: false, master: false, lastResult: "" });
   const storedProgression = read(PROGRESSION_KEY, null);
+  if (storedProgression?.resetGeneration !== LOCK_RESET_GENERATION) localStorage.removeItem(DIFFICULTY_STATS_KEY);
   const progression = Object.assign(
     defaultProgression(),
     storedProgression?.resetGeneration === LOCK_RESET_GENERATION ? storedProgression : {}
@@ -395,7 +397,7 @@
       progression.version = VERSION;
       progression.resetGeneration = LOCK_RESET_GENERATION;
       saveProgression();
-      difficultyStats = mergeDifficultyStats(difficultyStats, data.difficulty_stats); write(DIFFICULTY_STATS_KEY, difficultyStats);
+      if (remoteUsesCurrentLocks) { difficultyStats = mergeDifficultyStats(difficultyStats, data.difficulty_stats); write(DIFFICULTY_STATS_KEY, difficultyStats); }
       renderLocks(); renderThemes();
     }
     await syncAccountData();
