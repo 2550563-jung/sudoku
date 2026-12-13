@@ -9,10 +9,11 @@
   const THEME_KEY = "sudoku-theme-v6";
   const NICKNAME_KEY = "sudoku-player-nickname-v1";
   const DIFFICULTIES = [
-    ["veryEasy", "매우 쉬움", 3 * 60], ["easy", "쉬움", 3 * 60 + 10],
-    ["medium", "보통", 4 * 60 + 20], ["hard", "어려움", 5 * 60 + 30],
-    ["expert", "전문가", 6 * 60 + 40], ["master", "마스터", 7 * 60 + 50],
-    ["extreme", "극한", 9 * 60]
+    // 풀이 기법 기준 난이도(v32)에 맞춘 해금 제한 시간
+    ["veryEasy", "매우 쉬움", 3 * 60], ["easy", "쉬움", 4 * 60],
+    ["medium", "보통", 6 * 60], ["hard", "어려움", 8 * 60],
+    ["expert", "전문가", 11 * 60], ["master", "마스터", 14 * 60],
+    ["extreme", "극한", 18 * 60]
   ];
   const THEMES = [
     ["코발트", "#1769ff", "#dbeafe", "#0b4ed1"], ["하늘", "#00a8f3", "#dff6ff", "#0079b7"],

@@ -1,12 +1,12 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
-const source = fs.readFileSync("sudoku-mastery-v24.js", "utf8");
+const source = fs.readFileSync(require("node:path").join(__dirname, "..", "sudoku-mastery-v24.js"), "utf8");
 const expected = [
-  ["veryEasy", "매우 쉬움", "3 \\* 60"], ["easy", "쉬움", "3 \\* 60 \\+ 10"],
-  ["medium", "보통", "4 \\* 60 \\+ 20"], ["hard", "어려움", "5 \\* 60 \\+ 30"],
-  ["expert", "전문가", "6 \\* 60 \\+ 40"], ["master", "마스터", "7 \\* 60 \\+ 50"],
-  ["extreme", "극한", "9 \\* 60"],
+  ["veryEasy", "매우 쉬움", "3 \\* 60"], ["easy", "쉬움", "4 \\* 60"],
+  ["medium", "보통", "6 \\* 60"], ["hard", "어려움", "8 \\* 60"],
+  ["expert", "전문가", "11 \\* 60"], ["master", "마스터", "14 \\* 60"],
+  ["extreme", "극한", "18 \\* 60"],
 ];
 
 for (const [key, label, limit] of expected) {

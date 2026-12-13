@@ -10,6 +10,8 @@
   if (savedGame !== null) {
     localStorage.removeItem(GAME_KEY);
     const restoreSavedGame = () => {
+      // 복원 전에 사용자가 이미 새 게임을 시작했다면 그 게임을 덮어쓰지 않는다.
+      if (localStorage.getItem(GAME_KEY) !== null) return;
       localStorage.setItem(GAME_KEY, savedGame);
       document.querySelector("#continueGame")?.classList.remove("hidden");
     };
