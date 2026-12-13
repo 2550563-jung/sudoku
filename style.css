@@ -335,11 +335,11 @@ body.in-game .board {
 /* ===== 튜토리얼 ===== */
 body.tutorial-open { overflow: hidden; }
 .tutorial-overlay { position: fixed; inset: 0; z-index: 60; display: grid; justify-items: center; overflow: hidden; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); }
-.tutorial-card { width: min(100%, 520px); height: 100%; min-height: 0; display: grid; grid-template-rows: auto auto minmax(120px, 1fr) auto auto; gap: 7px; }
-.tutorial-board-wrap { min-height: 0; container-type: size; display: grid; place-items: center; }
+.tutorial-card { width: min(100%, 520px); height: 100%; min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(120px, 1fr) auto auto; gap: 7px; }
+.tutorial-board-wrap { position: relative; min-height: 0; container-type: size; display: grid; place-items: center; }
 .tutorial-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
 .tutorial-head button { border: 0; border-radius: 999px; padding: 7px 12px; background: var(--card); color: var(--strong); font-weight: 600; box-shadow: var(--shadow); }
-.tutorial-bubble { position: relative; max-height: 38dvh; overflow-y: auto; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); border: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.tutorial-bubble { position: relative; display: flex; gap: 10px; align-items: flex-start; max-height: 40dvh; overflow-y: auto; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); border: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent); }
 .tutorial-bubble h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; color: var(--strong); }
 .tutorial-bubble p { margin: 0; font-size: 13.5px; line-height: 1.45; }
 .tutorial-hint { margin-top: 6px !important; color: var(--accent); font-size: 13px !important; }
@@ -434,3 +434,38 @@ body.opt-rainbow .board-card { border: 3px solid transparent; background: linear
 @keyframes fxSpin { to { --fx-angle: 360deg; } }
 body.opt-neon .cell { text-shadow: 0 0 6px color-mix(in srgb, currentColor 55%, transparent); }
 @media (prefers-reduced-motion: reduce) { .cell.fx-pop, .cell.fx-sparkle, body.opt-anim-bg, body.opt-rainbow .board-card { animation: none; } }
+
+/* 튜토리얼 v47: 진행 막대·마스코트·칭찬·틀린 이유·수료 */
+.tutorial-bar { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.tutorial-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #22c55e); transition: width .45s ease; }
+.tutorial-mascot { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--soft); font-size: 24px; }
+.tutorial-mascot.bounce { animation: mascotBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes mascotBounce { 0% { transform: scale(.6) rotate(-10deg); } 100% { transform: scale(1) rotate(0); } }
+.tutorial-bubble-body { flex: 1; min-width: 0; }
+.tutorial-hint.bad { color: var(--danger); }
+.tutorial-toast { position: absolute; left: 50%; top: 42%; z-index: 5; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 999px; font-size: 18px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 30px rgb(15 23 42 / 25%); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.tutorial-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.tutorial-toast.good { background: #16a34a; color: #fff; }
+.tutorial-toast.bad { background: var(--danger); color: #fff; }
+.tutorial-toast.info { background: var(--text); color: #fff; }
+.tcell.ok { color: var(--correct); }
+.tcell.praise { animation: tutorialPraise .8s ease-out; }
+@keyframes tutorialPraise { 0% { background: #bbf7d0; transform: scale(1.25); } 100% { transform: scale(1); } }
+.tcell.conflict { box-shadow: inset 0 0 0 3px var(--danger); color: var(--danger); font-weight: 700; z-index: 2; animation: tutorialShake .4s; }
+@keyframes tutorialShake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.tutorial-card.needs-memo #tutorialMemo { animation: tutorialPulseBtn 1.1s ease-in-out infinite; }
+@keyframes tutorialPulseBtn { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); } }
+.tutorial-choose { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.tutorial-choose button { display: grid; gap: 2px; border: 0; border-radius: 14px; padding: 12px 8px; background: var(--peer); font-size: 15px; font-weight: 600; }
+.tutorial-choose button small { font-size: 11px; font-weight: 400; opacity: .8; }
+.tutorial-choose .primary { background: var(--accent); color: #fff; }
+.tutorial-mock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; padding: 8px; border-radius: 12px; background: var(--peer); text-align: center; }
+.tutorial-mock small { display: block; font-size: 10px; color: var(--muted); }
+.tutorial-mock b { font-size: 13px; font-weight: 600; }
+.tutorial-finish { display: grid; gap: 8px; justify-items: center; text-align: center; margin-top: 4px; }
+.tutorial-finish p { font-size: 13px; }
+.tutorial-badge { display: grid; justify-items: center; gap: 2px; padding: 12px 20px; border-radius: 18px; background: linear-gradient(135deg, #fde68a, #f59e0b); color: #78350f; font-size: 34px; box-shadow: 0 8px 20px rgb(245 158 11 / 35%); animation: mascotBounce .6s cubic-bezier(.3, 1.6, .5, 1); }
+.tutorial-badge b { font-size: 14px; }
+.tutorial-finish-stats { display: flex; gap: 12px; font-size: 13px; color: var(--muted); }
+.tutorial-finish-stats b { color: var(--strong); }
+@media (prefers-reduced-motion: reduce) { .tcell.praise, .tcell.conflict, .tutorial-mascot.bounce, .tutorial-card.needs-memo #tutorialMemo, .tutorial-badge { animation: none; } }

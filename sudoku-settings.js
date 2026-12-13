@@ -186,7 +186,7 @@
 
   function init() {
     apply(); wrapSound(); addButton(); watchBoard();
-    window.SudokuSettings = { open, close, get: () => ({ ...settings }) };
+    window.SudokuSettings = { open, close, get: () => ({ ...settings }), confetti: (force) => { const keep = settings.confetti; if (force) settings.confetti = true; confetti(); settings.confetti = keep; } };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
