@@ -124,6 +124,9 @@ h2 { margin: 4px 0 10px; }
 .cell.box-bottom { border-bottom: 1.5px solid var(--text); }
 .notes-grid { position: absolute; inset: 1px; display: grid; grid-template-columns: repeat(3, 1fr); font-size: clamp(7px, 2vw, 11px); color: var(--muted); }
 .notes-grid span { display: grid; place-items: center; }
+/* 필요한 때만 굵게: 선택한 칸과 같은 숫자, 메모 안의 같은 숫자, 틀린 숫자 */
+.cell.same, .cell.bad { font-weight: 700; }
+.notes-grid .note-match { color: var(--accent); font-weight: 700; }
 .pause-overlay {
   position: absolute; inset: 0; background: rgb(255 255 255 / 97%); display: grid;
   place-content: center; gap: 14px; text-align: center; color: var(--strong); font-size: 25px; z-index: 3;
