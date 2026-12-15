@@ -13,6 +13,9 @@
     limit: '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.',
     network: '서버에 연결하지 못했어요.',
     server: '처리하지 못했어요. 잠시 뒤 다시 해 주세요.',
+    gold: '골드가 모자라요.',
+    fast: '너무 빨리 올렸어요. 잠시 뒤 다시 해 주세요.',
+    max: '이미 최고 단계예요.',
   };
   const fail = code => Object.assign(new Error(MSG[code] || MSG.server), { code });
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } };
@@ -81,8 +84,38 @@
     if (!r.ok) throw fail('server');
     return r.data;
   }
+  // 랭킹: 읽기는 누구나, 올리기는 로그인한 사람만
+  async function rpc(name, body, needLogin) {
+    const t = await token().catch(() => null);
+    if (needLogin && !t) throw fail('wrong');
+    const headers = { apikey: KEY, 'Content-Type': 'application/json' };
+    if (t) headers.Authorization = 'Bearer ' + t;
+    let res;
+    try {
+      res = await fetch(URL_ + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+    } catch (e) { throw fail('network'); }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const m = data && data.message;
+      throw fail({ 'not enough gold': 'gold', 'login required': 'wrong', 'too fast': 'fast', 'max level': 'max' }[m] || 'server');
+    }
+    return data;
+  }
   window.Hub = {
     NAME, address, login, signup, logout, user, token,
+    submitScore: (game, score) => rpc('hub_submit_score', { p_game: game, p_score: Math.round(score) }, true),
+    leaderboard: (game, limit) => rpc('hub_leaderboard', { p_game: game, p_limit: limit || 10 }),
+    allRankings: limit => rpc('hub_all_rankings', { p_limit: limit || 10 }),
+    totalRanking: limit => rpc('hub_total_ranking', { p_limit: limit || 50 }),
+    // 모든 게임이 같이 쓰는 지갑(허브 골드)
+    wallet: () => rpc('hub_wallet', {}, true),
+    dailyClaim: () => rpc('hub_daily_claim', {}, true),
+    forgeTable: () => rpc('hub_forge_table', {}),
+    forgeUp: protect => rpc('hub_forge_up', { p_protect: !!protect }, true),
+    forgeSell: () => rpc('hub_forge_sell', {}, true),
+    // 예전 게임(테트리스·똥피하기·방탈출): 이름은 허브 아이디로 정해짐 → 겹치지 않음
+    legacySubmit: (game, score, extra) => rpc('hub_legacy_submit', { p_game: game, p_score: Math.round(score), p_extra: extra || {} }, true),
+    sudokuClaim: runId => rpc('hub_sudoku_claim', { p_run_id: runId }, true),
     codeBeat: () => bridge('/rest/v1/rpc/hub_bb_session'),
     ropeEscape: () => bridge('/rest/v1/rpc/hub_rope_session'),
     lastWave: () => bridge('/functions/v1/hub-lw-session'),
