@@ -337,7 +337,7 @@
   function ensureAccountCard() {
     if ($("#sudokuAccountCard")) return;
     const card = document.createElement("section"); card.id = "sudokuAccountCard"; card.className = "card mastery-card sudoku-account-card";
-    card.innerHTML = '<div class="account-card-heading"><span class="account-avatar" aria-hidden="true">👤</span><div><small>ACCOUNT</small><h3>계정 저장</h3></div><span id="accountStateBadge" class="account-state-badge">로그아웃</span></div><p>이메일 인증 없이 아이디와 비밀번호만으로 로그인합니다. 이 기기의 닉네임과 기록은 계정 없이도 유지됩니다.</p><label class="field"><span>아이디</span><input id="accountUsername" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="영문·숫자·_ 4~20자"></label><label class="field"><span>비밀번호</span><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="6자 이상"></label><div class="account-actions"><button id="accountLogin" class="primary" type="button">로그인</button><button id="accountSignup" class="secondary" type="button">새 계정 만들기</button><button id="accountLogout" class="secondary wide hidden" type="button">로그아웃</button></div><p id="accountStatus" class="account-status" aria-live="polite">로그인하지 않음 · 이 기기에 저장 중</p>';
+    card.innerHTML = '<div class="account-card-heading"><span class="account-avatar" aria-hidden="true">👤</span><div><small>ACCOUNT</small><h3>계정 저장</h3></div><span id="accountStateBadge" class="account-state-badge">로그아웃</span></div><p>게임 모음의 모든 게임에서 함께 쓰는 계정입니다. 이 기기의 닉네임과 기록은 계정 없이도 유지됩니다.</p><label class="field"><span>아이디</span><input id="accountUsername" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="12" placeholder="아이디 2~12자"></label><label class="field"><span>비밀번호</span><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="6자 이상"></label><div class="account-actions"><button id="accountLogin" class="primary" type="button">로그인</button><button id="accountSignup" class="secondary" type="button">새 계정 만들기</button><button id="accountLogout" class="secondary wide hidden" type="button">로그아웃</button></div><p id="accountStatus" class="account-status" aria-live="polite">로그인하지 않음 · 이 기기에 저장 중</p>';
     const homeHero = $("#homeScreen .hero");
     if (homeHero) homeHero.insertAdjacentElement("afterend", card); else $("#homeScreen")?.prepend(card);
     $("#accountLogin").onclick = () => accountAction("login"); $("#accountSignup").onclick = () => accountAction("signup"); $("#accountLogout").onclick = accountLogout;
@@ -345,22 +345,19 @@
   }
 
   function accountStatus(message, error) { const node = $("#accountStatus"); if (node) { node.textContent = message; node.style.color = error ? "var(--danger)" : ""; } }
-  function usernameEmail(username) { return `${username.trim().toLowerCase()}@id.sudoku.local`; }
   async function accountAction(type) {
-    const username = $("#accountUsername").value.trim(), password = $("#accountPassword").value;
-    const legacyEmail = username.includes("@");
-    if ((!legacyEmail && !/^[A-Za-z0-9_]{4,20}$/.test(username)) || password.length < 6) return accountStatus("아이디는 영문·숫자·_ 4~20자, 비밀번호는 6자 이상이어야 합니다.", true);
+    const username = $("#accountUsername").value.trim().normalize("NFC"), password = $("#accountPassword").value;
+    if (!window.Hub || !accountClient) return accountStatus("계정 서버에 연결하지 못했습니다.", true);
+    if (!Hub.NAME.test(username) || password.length < 6) return accountStatus("아이디는 한글·영문·숫자·_ 2~12자, 비밀번호는 6자 이상이어야 합니다.", true);
     accountStatus("처리 중…");
-    if (type === "signup" && legacyEmail) return accountStatus("새 계정은 이메일이 아닌 아이디를 입력해 주세요.", true);
-    const email = legacyEmail ? username : usernameEmail(username);
-    const response = type === "signup"
-      ? await accountClient.auth.signUp({ email, password, options: { data: { username } } })
-      : await accountClient.auth.signInWithPassword({ email, password });
-    if (response.error) return accountStatus(response.error.message, true);
-    if (type === "signup" && !response.data.session) return accountStatus("계정 인증 설정을 적용하는 중입니다. 잠시 후 다시 시도해 주세요.", true);
+    try {
+      if (type === "signup") await Hub.signup(username, password);
+      const response = await accountClient.auth.signInWithPassword({ email: await Hub.address(username), password });
+      if (response.error) return accountStatus("아이디나 비밀번호가 맞지 않습니다.", true);
+    } catch (error) { return accountStatus(error.message, true); }
     accountStatus(type === "signup" ? "계정이 만들어졌고 바로 로그인되었습니다." : "로그인되었습니다.");
   }
-  async function accountLogout() { await accountClient.auth.signOut(); accountStatus("로그아웃했습니다."); }
+  async function accountLogout() { await accountClient.auth.signOut({ scope: "local" }); accountStatus("로그아웃했습니다."); }
 
   function mergeNumbers(local, remote) {
     const result = { ...(remote || {}), ...(local || {}) };
@@ -421,7 +418,7 @@
     ensureAccountCard();
     renderAccount();
     if (!window.supabase?.createClient) return accountStatus("계정 모듈을 불러오지 못했습니다.", true);
-    accountClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "sudoku-account-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, realtime: false });
+    accountClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "hub-auth", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, realtime: false });
     accountClient.auth.onAuthStateChange((_event, session) => { const changed = accountUser?.id !== session?.user?.id; accountUser = session?.user || null; renderAccount(); if (changed) refreshAdminAccess(); if (accountUser && changed) setTimeout(loadAccountData, 0); });
     setInterval(queueAccountSync, 15000);
   }
