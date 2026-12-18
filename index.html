@@ -13,8 +13,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="스도쿠">
-  <link rel="stylesheet" href="style.css?v=53">
-  <link rel="stylesheet" href="sudoku-mastery-v24.css?v=53">
+  <link rel="stylesheet" href="style.css?v=54">
+  <link rel="stylesheet" href="sudoku-mastery-v24.css?v=54">
   <title>스도쿠</title>
 </head>
 <body>
@@ -151,7 +151,9 @@
       <button id="shareRoomQr" class="secondary" type="button">QR · 참가 링크 공유</button>
     </div>
     <div class="card">
-      <div class="lobby-meta"><span><small>모드</small><strong id="lobbyMode"></strong></span><span><small>난이도</small><strong id="lobbyDifficulty"></strong></span></div>
+      <div class="lobby-meta"><span><small>모드</small><strong id="lobbyMode"></strong></span><span><small>내 난이도</small><strong id="lobbyDifficulty"></strong></span></div>
+      <label class="field" id="myDiffField"><span>내 난이도 따로 정하기 (실력 차이 맞추기)</span><select id="myDifficulty"></select></label>
+      <small class="muted">두 사람이 각자 다른 난이도의 퍼즐을 풀 수 있어요. 먼저 다 푼 사람이 이기고, 점수는 자기 난이도로 계산돼요.</small>
       <h3>참가자 <span id="lobbyCount">0 / 2</span></h3>
       <div id="lobbyPlayers" class="player-list"></div>
       <button id="startOnlineGame" class="primary wide hidden" type="button">게임 시작</button>
@@ -191,17 +193,18 @@
     <p id="qrScannerStatus" class="message" aria-live="polite">카메라를 준비하는 중입니다.</p>
   </div>
 </div>
-<script src="vendor/qrcode-generator-1.4.4.min.js?v=53"></script>
-<script src="vendor/jsqr-1.4.0.js?v=53"></script>
-<script src="sudoku-core.js?v=53"></script>
-<script src="sudoku-entry-v26.js?v=53"></script>
-<script src="app.js?v=53"></script>
-<script src="sudoku-puzzle-bank.js?v=53"></script>
-<script src="sudoku-difficulty.js?v=53"></script>
-<script src="hub.js?v=53"></script>
-<script src="sudoku-mastery-v24.js?v=53"></script>
-<script src="room-qr.js?v=53"></script>
-<script src="sudoku-tutorial.js?v=53"></script>
-<script src="sudoku-settings.js?v=53"></script>
+<script src="vendor/qrcode-generator-1.4.4.min.js?v=54"></script>
+<script src="vendor/jsqr-1.4.0.js?v=54"></script>
+<script src="sudoku-core.js?v=54"></script>
+<script src="sudoku-entry-v26.js?v=54"></script>
+<script src="app.js?v=54"></script>
+<script src="sudoku-puzzle-bank.js?v=54"></script>
+<script src="sudoku-difficulty.js?v=54"></script>
+<script src="hub.js?v=54"></script>
+<script src="sudoku-mastery-v24.js?v=54"></script>
+<script src="room-qr.js?v=54"></script>
+<script src="sudoku-tutorial.js?v=54"></script>
+<script src="sudoku-settings.js?v=54"></script>
+<script src="sudoku-multi-difficulty.js?v=54"></script>
 </body>
 </html>
