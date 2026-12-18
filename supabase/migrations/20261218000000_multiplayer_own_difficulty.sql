@@ -171,3 +171,36 @@ begin
     ));
 end;
 $$;
+
+-- (변경) 방장만 참가자별 난이도를 정한다: 위의 sudoku_set_my_difficulty_v1 대신
+drop function if exists public.sudoku_set_my_difficulty_v1(text, uuid, text, text, smallint[], smallint[]);
+create or replace function public.sudoku_set_player_difficulty_v1(p_room_code text, p_player_id uuid, p_session_token text, p_target uuid, p_difficulty text, p_puzzle smallint[], p_solution smallint[])
+returns jsonb language plpgsql security definer set search_path to '' as $$
+declare
+  v_code text := upper(trim(p_room_code));
+  v_room public.sudoku_rooms;
+begin
+  perform private.sudoku_rate_limit('set_difficulty', 60, 600);
+  if not private.sudoku_valid_token(v_code, p_player_id, p_session_token) then
+    raise exception '참가자 인증에 실패했습니다.';
+  end if;
+  select * into v_room from public.sudoku_rooms where room_code = v_code for update;
+  if not found or v_room.status <> 'waiting' then
+    raise exception '대기 중일 때만 난이도를 바꿀 수 있습니다.';
+  end if;
+  if v_room.host_player_id <> p_player_id then
+    raise exception '방장만 난이도를 정할 수 있습니다.';
+  end if;
+  if not exists (select 1 from public.sudoku_room_players where room_code = v_code and player_id = p_target) then
+    raise exception '참가자를 찾을 수 없습니다.';
+  end if;
+  perform private.sudoku_validate_puzzle(p_difficulty, p_puzzle, p_solution);
+  update public.sudoku_room_players
+  set difficulty = p_difficulty, puzzle = p_puzzle, solution = p_solution, values = p_puzzle,
+      progress = 0, mistakes = 0, wrong_attempts = '{}'::jsonb
+  where room_code = v_code and player_id = p_target;
+  return private.sudoku_snapshot(v_code, p_player_id);
+end;
+$$;
+revoke all on function public.sudoku_set_player_difficulty_v1(text, uuid, text, uuid, text, smallint[], smallint[]) from public;
+grant execute on function public.sudoku_set_player_difficulty_v1(text, uuid, text, uuid, text, smallint[], smallint[]) to anon, authenticated;
